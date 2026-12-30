@@ -24,9 +24,8 @@ roslaunch openrosde_sciurus17_launch sciurus17_rviz_default.launch
 To start the same Gazebo stack in the `tmux` session of the platform:
 
 ```shell
-bash ./RUN-TMUX-SESSION.bash #[docker-project] default-gazebo
+bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 ```
-
 
 ## Real Robot
 
@@ -34,6 +33,12 @@ The real robot wrappers in this package are:
 
 - `sciurus17_moveit_default_realworld.launch`
 - `sciurus17_rviz_default.launch`
+
+Bring up the robot from the Ubuntu development machine first:
+
+```shell
+bash ./BRINGUP-ROS-ROBOT.bash <rosmaster-hostname> #[docker-project]
+```
 
 Recommended startup order:
 
@@ -45,9 +50,8 @@ roslaunch openrosde_sciurus17_launch sciurus17_rviz_default.launch
 To start the same real robot stack in the `tmux` session of the platform:
 
 ```shell
-bash ./RUN-TMUX-SESSION.bash #[docker-project] default-realworld
+bash ./RUN-TMUX-SESSION.bash "${USER}" default-realworld
 ```
-
 
 ## Launch Files
 

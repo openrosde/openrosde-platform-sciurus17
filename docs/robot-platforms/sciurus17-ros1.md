@@ -13,9 +13,9 @@ Platform-specific documentation for the [RT Sciurus17](https://rt-net.jp/product
 
 The RT Sciurus17 platform consists of the following components:
 
-- **Robot:** RT Sciurus17 upper-body humanoid robot (17-DOF arm + 2-DOF hand).
-- **On-board computer:** External Ubuntu development machine running ROS.
-- **Arms:** Dual 7-DOF manipulators with parallel-jaw grippers.
+- **Robot:** RT Sciurus17 upper-body humanoid robot with 17 axes: 7 in each arm, 1 at the waist, and 2 in the neck.
+- **Robot computer:** Reached over SSH as `sciurus-host.local`.
+- **Grippers:** One gripper with two fingers on each arm, with 1 axis each beside the 17.
 - **Head camera:** Intel RealSense D435 depth sensor.
 
 ## ⚙️ Platform Configuration
@@ -49,9 +49,8 @@ OPENROSDE_ROS_REMOTE_HOSTNAME=sciurus-host.local
 Start the RT Sciurus17 Gazebo simulation using the `tmux` session of the platform:
 
 ```shell
-bash ./RUN-TMUX-SESSION.bash #[docker-project] default-gazebo
+bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 ```
-
 
 Or start the launch files manually in the Docker container:
 
@@ -80,12 +79,17 @@ bash ./RESTART-CHRONY-SERVICE.bash
 > Before operating the real robot, run `RESTART-CHRONY-SERVICE.bash` to synchronize the host and robot clocks.
 > Set up the USB serial device by running `rosrun sciurus17_tools create_udev_rules` once and rebooting.
 
-Start the RT Sciurus17 real robot stack using the `tmux` session of the platform:
+Bring up the RT Sciurus17 robot from the Ubuntu development machine:
 
 ```shell
-bash ./RUN-TMUX-SESSION.bash #[docker-project] default-realworld
+bash ./BRINGUP-ROS-ROBOT.bash <rosmaster-hostname> #[docker-project]
 ```
 
+Then start RViz and MoveIt using the `tmux` session of the platform:
+
+```shell
+bash ./RUN-TMUX-SESSION.bash "${USER}" default-realworld
+```
 
 Or start the launch files manually in the Docker container:
 

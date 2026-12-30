@@ -9,6 +9,7 @@ It holds the robot as sold, with its public drivers, on ROS 1 Noetic, and nothin
 
 - `env/sciurus17-ros1.env`, `docker/sciurus17-ros1-devel/Dockerfile`, and `docker/docker-compose-sciurus17-ros1.yaml`: The variables, the image layer, and the overlay of the platform.
 - `ros1/sciurus17_catkin_ws/src/`: The packages `openrosde_sciurus17_launch` and `openrosde_sciurus17_behaviors`, beside the submodules `sciurus17_ros` and `sciurus17_description`.
+- `scripts/sciurus17-ros1/`: The scripts that `BRINGUP-ROS-ROBOT.bash` and `RESTART-CHRONY-SERVICE.bash` of the core call.
 - `tmux/sciurus17-ros1.panes`: The panes of the `tmux` sessions of the platform.
 - `docs/robot-platforms/sciurus17-ros1.md`: The guide of the platform.
 
@@ -65,7 +66,7 @@ Another section of this file can add to these rules or name an exception, and th
 
 - Never publish a topic, call a service or an action, or start a node or a launch file that can move a real robot or its gripper, unless a person is with the robot and has asked for it.
 - Never run a script or open a layout that reaches the computer of a real robot or starts its drivers, such as `BRINGUP-ROS-ROBOT.bash` or `openrosde bringup`, `RESTART-CHRONY-SERVICE.bash` or `openrosde restart-chrony`, or a `default-realworld` layout, unless a person is with the robot and has asked for it.
-- Check a change in Gazebo first, and leave the test on the real robot to a person standing by it.
+- Check a change in simulation first, and leave the test on the real robot to a person standing by it.
 
 ### Working Rules
 
@@ -96,7 +97,7 @@ Another section of this file can add to these rules or name an exception, and th
 ## Safety Rules
 
 - Never run `scripts/sciurus17-ros1/bringup-ros-robot.bash` or `scripts/sciurus17-ros1/restart-chrony-service.bash`, or open the `default-realworld` layout, unless a person is with the robot and has asked for it, since the scripts reach the computer of the robot by SSH and the layout connects to the real robot.
-- Start no launch file from a script of `ci/`, unless it is a simulation that `ci/allowed-simulation-launches.txt` names.
+- Add no script of `ci/` that starts a launch file, unless it is a simulation that a `ci/allowed-simulation-launches.txt` of this repository names.
 - Add no setup, serial number, network address, or product binding of a company, since these live in a private extension of that company.
 - Record any new third-party software in `NOTICE`, and keep this repository under the Apache License 2.0.
 - Never edit a submodule in place, and add a patch in `patches/` instead, as Submodule Patches of the `AGENTS.md` of the core describes.
