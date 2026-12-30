@@ -24,7 +24,7 @@ index 9054803..bc5f3d9 100644
 +  for (const auto & joint : info_.joints) {
 +    if (!std::isfinite(hw_position_states_[joint.name])) {
 +      RCLCPP_ERROR(
-+        LOGGER, "Joint '%s' gave no position, so the torque stays off.", joint.name.c_str());
++        LOGGER, "Joint '%s' gave no position, so the driver does not start.", joint.name.c_str());
 +      return CallbackReturn::ERROR;
 +    }
 +  }

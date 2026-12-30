@@ -30,7 +30,7 @@ bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17-ros2
 | Domain    | `OPENROSDE_ROS2_DOMAIN_ID=0`, which every machine of the session must share                                                    |
 
 RT Corporation releases its ROS 2 packages for Jazzy, so the workspace builds them from the Git submodules `sciurus17_ros`, `sciurus17_description`, and `rt_manipulators_cpp`, each pinned at one commit.
-In `patches/ros2/sciurus17_colcon_ws/src/sciurus17_ros/`, `0001-build-on-lyrical.patch` makes them build and run on Lyrical, and `0002-refuse-unread-joint-positions.patch` keeps the torque off when a motor does not give its position at the start.
+In `patches/ros2/sciurus17_colcon_ws/src/sciurus17_ros/`, `0001-build-on-lyrical.patch` makes them build and run on Lyrical, and `0002-refuse-unread-joint-positions.patch` refuses to start the driver when a motor does not give its position.
 No launch file of this platform starts a camera of the real robot: the driver of its chest camera, `usb_cam`, is not released for Lyrical, and the image holds no driver of its head camera, a RealSense.
 
 ## 🔀 Name Changes
@@ -129,7 +129,7 @@ Start the bringup and MoveIt, then load the `Sciurus17 Example Behavior` behavio
 
 ## 🧪 Continuous Integration
 
-- The CI of the core builds `sciurus17-ros2-devel` on the base image of ROS 2 and tests the setup `sciurus17-ros2`: it builds the colcon workspace, checks the robot model through `rosbridge`, and loads every launch entry point of the panes with `ros2 launch --show-args`.
+- The CI of the core builds `sciurus17-ros2-devel` on the base image of ROS 2 and tests the setup `sciurus17-ros2`: it builds the colcon workspace, checks the robot model through `rosbridge`, and resolves every launch entry point of the panes, with the files that it includes and the programs that it runs.
 - `ci/check-in-container.bash` then runs `ci/check-ros2-arms.bash` in the container with no network, which starts `ci/sciurus17_ros2_check.launch.xml` with the robot in Gazebo without a window, then with the launch file of the real robot on a mock hardware.
 - `ci/check-ros2-arms.py` checks in each the controllers, plans and executes motions of both arms, the neck, and the waist through `/move_group`, and opens and closes both grippers, and it checks the images of both cameras in Gazebo.
 

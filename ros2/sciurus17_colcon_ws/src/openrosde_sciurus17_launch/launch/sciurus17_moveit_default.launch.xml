@@ -10,7 +10,9 @@
     <choice value="gazebo" />
     <choice value="realworld" />
   </arg>
-  <let name="use_gazebo" value="$(eval '\'$(var environment)\' == \'gazebo\'')" />
+  <!-- The robot description compares the text 'true', while '$(eval ...)' would give 'True'. -->
+  <let name="use_gazebo" value="false" />
+  <let name="use_gazebo" value="true" if="$(eval '\'$(var environment)\' == \'gazebo\'')" />
 
   <!-- Start 'move_group' without RViz, which has its own launch file. -->
   <!-- The action '/move_group' keeps the name that it has on ROS 1, while MoveIt 2 names it '/move_action'. -->

@@ -4,7 +4,7 @@
 
 It checks, with a timeout:
 - that the controller manager runs the controllers of the arms, the grippers, the neck, and the waist,
-- that MoveIt plans and executes motions of both arms at once, of the neck, and of the waist through the action '/move_group', to named poses of the SRDF,
+- that MoveIt plans and executes motions of both arms at once, of the neck, and of the waist through the action '/move_group', to named poses of the SRDF, after a turn of the neck and of the waist, which start in theirs,
 - that both grippers open and close,
 - and, with '--cameras', that the cameras of the head and of the chest publish images.
 
@@ -42,12 +42,15 @@ CONTROLLERS = {
     "waist_yaw_controller",
 }
 
-# Named poses of the SRDF with their planning group, in the order of the motions, which end where the robot started.
+# Named poses of the SRDF, or angles of joints in radians, with their planning group, in the order of the motions, which end where the robot started.
+# The neck and the waist turn away first, since MoveIt answers a goal that is already reached without any motion.
 POSES = (
     ("two_arm_init_pose", "two_arm_group"),
     ("two_arm_push_forward_pose", "two_arm_group"),
     ("two_arm_init_pose", "two_arm_group"),
+    ({"neck_yaw_joint": 0.3, "neck_pitch_joint": 0.3}, "neck_group"),
     ("neck_init_pose", "neck_group"),
+    ({"waist_yaw_joint": 0.3}, "waist_group"),
     ("waist_init_pose", "waist_group"),
 )
 
@@ -91,10 +94,14 @@ class RobotCheck:
         self.wait_for(lambda: CONTROLLERS <= self.active_controllers, "the controllers " + ", ".join(sorted(CONTROLLERS)))
         print("Every controller of the arms, the grippers, the neck, and the waist runs.")
 
-    def move_to(self, pose, group):
+    @staticmethod
+    def read_pose(pose):
         srdf = os.path.join(get_package_share_directory("sciurus17_moveit_config"), "config", "sciurus17.srdf")
         states = [state for state in ElementTree.parse(srdf).getroot().iter("group_state") if state.get("name") == pose]
-        target = {joint.get("name"): float(joint.get("value")) for joint in states[0].iter("joint")}
+        return {joint.get("name"): float(joint.get("value")) for joint in states[0].iter("joint")}
+
+    def move_to(self, pose, group):
+        target = pose if isinstance(pose, dict) else self.read_pose(pose)
         goal = MoveGroup.Goal()
         goal.request.group_name = group
         goal.request.allowed_planning_time = 10.0
