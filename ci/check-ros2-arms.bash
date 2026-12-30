@@ -43,7 +43,7 @@ unset ROS_STATIC_PEERS
 # Start the robot of the given environment in a process group of its own, run the client against it, print the end of its log when the check failed, before the shutdown fills it, and stop every node of the launch file by stopping the group.
 function openrosde-sciurus17-check-environment () {
   local OPENROSDE_SCIURUS17_ENVIRONMENT="$1"
-  local OPENROSDE_SCIURUS17_LAUNCH_LOG_FILE OPENROSDE_SCIURUS17_LAUNCH_PID OPENROSDE_SCIURUS17_WAITED_SECONDS
+  local OPENROSDE_SCIURUS17_LAUNCH_LOG_FILE OPENROSDE_SCIURUS17_LAUNCH_PID
   local OPENROSDE_SCIURUS17_CHECK_EXIT_CODE=0
   OPENROSDE_SCIURUS17_LAUNCH_LOG_FILE="$(mktemp "/tmp/openrosde-sciurus17-${OPENROSDE_SCIURUS17_ENVIRONMENT}-XXXXXX.log")"
   shift
@@ -55,7 +55,7 @@ function openrosde-sciurus17-check-environment () {
     tail -n 80 "${OPENROSDE_SCIURUS17_LAUNCH_LOG_FILE}"
   fi
   kill -INT -- "-${OPENROSDE_SCIURUS17_LAUNCH_PID}" > /dev/null 2>&1
-  for OPENROSDE_SCIURUS17_WAITED_SECONDS in $(seq 1 30); do
+  for _ in $(seq 1 30); do
     kill -0 -- "-${OPENROSDE_SCIURUS17_LAUNCH_PID}" > /dev/null 2>&1 || break
     sleep 1
   done
