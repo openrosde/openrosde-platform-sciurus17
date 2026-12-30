@@ -86,7 +86,12 @@ ros2 launch openrosde_sciurus17_launch sciurus17_bringup_default_realworld.launc
 
 The driver talks to the motors over the USB cable of the robot, so it runs on the machine that the cable is plugged into.
 
-1. Install the udev rule of the package `sciurus17_tools` of RT Corporation on that machine, which creates the port `/dev/sciurus17spine`.
+1. Install the udev rule of the package `sciurus17_tools` of RT Corporation on that machine, outside the container, and restart the machine, which creates the port `/dev/sciurus17spine`:
+
+    ```shell
+    sudo cp ./extensions/openrosde-platform-sciurus17/ros2/sciurus17_colcon_ws/src/sciurus17_ros/sciurus17_tools/rules/91-sciurus17.rules /etc/udev/rules.d/
+    ```
+
 2. Open the `tmux` session of the real robot, and start the bringup:
 
     ```shell

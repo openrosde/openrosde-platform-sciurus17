@@ -71,15 +71,19 @@ bash ./RESTART-CHRONY-SERVICE.bash
 
 > [!NOTE]
 > The script connects to the robot via SSH using the default credentials (`sciurus` / `sciurus`).
-> The robot hostname is resolved from `OPENROSDE_ROBOT_HOSTNAME` in `env/sciurus17-ros1.env` (default: `sciurus-host.local`).
+> The robot hostname comes from `OPENROSDE_ROBOT_HOSTNAME` in `.env.custom`, which the switch to the platform copies from `env/sciurus17-ros1.env` (default: `sciurus-host.local`).
 
 ## 🤖 Real Robot Operation
 
+> [!CAUTION]
+> The driver on the robot turns the motors on and **moves both arms, the neck, and the waist to their home position as soon as it starts**, and the arms fall once it stops.
+> Clear the space around the robot, support the arms before you stop the driver, and stay beside the robot.
+
 > [!IMPORTANT]
 > Before operating the real robot, run `RESTART-CHRONY-SERVICE.bash` to synchronize the host and robot clocks.
-> Set up the USB serial device by running `rosrun sciurus17_tools create_udev_rules` once and rebooting.
+> Set up the USB serial device by running `rosrun sciurus17_tools create_udev_rules` once on the computer of the robot, since the driver runs there, and rebooting it.
 
-Bring up the RT Sciurus17 robot from the Ubuntu development machine:
+Bring up the RT Sciurus17 robot from the Ubuntu development machine, with the host name of the ROS master that `OPENROSDE_ROS_REMOTE_HOSTNAME` names:
 
 ```shell
 bash ./BRINGUP-ROS-ROBOT.bash <rosmaster-hostname> #[docker-project]
@@ -122,7 +126,8 @@ roslaunch openrosde_launch flexbe_app_default.launch
 Load the `Sciurus17 Example Behavior` behavior in the FlexBE App and press **Start**.
 
 > [!CAUTION]
-> The FlexBE example behavior is **experimental** and currently has known issues in the Gazebo simulation.
+> The behavior moves the arms as soon as it starts, so start it on the real robot only with a person standing by the robot.
+> It is **experimental** and currently has known issues in the Gazebo simulation.
 
 ## 📜 Third-Party Software and Licensing
 

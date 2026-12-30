@@ -29,6 +29,10 @@ bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 
 ## Real Robot
 
+> [!CAUTION]
+> The driver on the robot turns the motors on and **moves both arms, the neck, and the waist to their home position as soon as it starts**, and the arms fall once it stops.
+> Clear the space around the robot, support the arms before you stop the driver, and stay beside the robot.
+
 The real robot wrappers in this package are:
 
 - `sciurus17_moveit_default_realworld.launch`
@@ -71,3 +75,6 @@ roslaunch openrosde_launch flexbe_app_default.launch
 ```
 
 Load the `Sciurus17 Example Behavior` behavior in the FlexBE App and press **Start**.
+
+> [!WARNING]
+> The behavior moves the arms as soon as it starts, so start it on the real robot only with a person standing by the robot.
