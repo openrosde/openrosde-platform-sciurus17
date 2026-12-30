@@ -75,11 +75,13 @@ ros2 launch openrosde_sciurus17_launch sciurus17_example_default.launch.xml envi
 > An example moves the robot as soon as it starts, so start one with `environment:=realworld` only with a person standing by the robot.
 > `Ctrl+C` on an example does not stop the robot, since MoveIt finishes the motion that it was given.
 
-Stop a motion of MoveIt with the button `Stop` of the panel `MotionPlanning` of RViz, or with this command, after which the arms hold their position:
+Stop a motion of MoveIt with this command, or with the button `Stop` of the panel `MotionPlanning` of RViz when the same panel started the motion, since the button stays disabled for any other:
 
 ```shell
 ros2 topic pub --once /trajectory_execution_event std_msgs/msg/String "{data: stop}"
 ```
+
+The arms then hold their position, unless an example still runs, since it ignores the stop and sends its next motion.
 
 ## 🧰 Mock Hardware
 

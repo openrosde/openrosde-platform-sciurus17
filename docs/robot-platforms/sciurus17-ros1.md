@@ -126,7 +126,7 @@ roslaunch openrosde_launch flexbe_app_default.launch
 Load the `Sciurus17 Example Behavior` behavior in the FlexBE App and press **Start**.
 
 > [!CAUTION]
-> The behavior moves the arms as soon as it starts, so start it on the real robot only with a person standing by the robot.
+> The behavior moves the arms as soon as it starts, at up to the top speed of their joints, so start it on the real robot only with a person standing by the robot.
 > It is **experimental** and currently has known issues in the Gazebo simulation.
 
 ## 📜 Third-Party Software and Licensing
