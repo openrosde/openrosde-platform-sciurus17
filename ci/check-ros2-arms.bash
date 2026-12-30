@@ -40,7 +40,7 @@ export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 export ROS_DOMAIN_ID=77
 unset ROS_STATIC_PEERS
 
-# Start the robot of the given environment in a process group of its own, run the client against it, stop every node of the launch file by stopping the group, and print the end of its log when the check failed.
+# Start the robot of the given environment in a process group of its own, run the client against it, print the end of its log when the check failed, before the shutdown fills it, and stop every node of the launch file by stopping the group.
 function openrosde-sciurus17-check-environment () {
   local OPENROSDE_SCIURUS17_ENVIRONMENT="$1"
   local OPENROSDE_SCIURUS17_LAUNCH_LOG_FILE OPENROSDE_SCIURUS17_LAUNCH_PID OPENROSDE_SCIURUS17_WAITED_SECONDS
@@ -50,16 +50,16 @@ function openrosde-sciurus17-check-environment () {
   setsid ros2 launch "${OPENROSDE_SCIURUS17_CI_DIR}/sciurus17_ros2_check.launch.xml" "environment:=${OPENROSDE_SCIURUS17_ENVIRONMENT}" < /dev/null > "${OPENROSDE_SCIURUS17_LAUNCH_LOG_FILE}" 2>&1 &
   OPENROSDE_SCIURUS17_LAUNCH_PID=$!
   timeout "$((OPENROSDE_SCIURUS17_CHECK_TIMEOUT * 3))" python3 "${OPENROSDE_SCIURUS17_CI_DIR}/check-ros2-arms.py" --timeout "${OPENROSDE_SCIURUS17_CHECK_TIMEOUT}" "$@" || OPENROSDE_SCIURUS17_CHECK_EXIT_CODE=1
+  if [ "${OPENROSDE_SCIURUS17_CHECK_EXIT_CODE}" -ne 0 ]; then
+    echo "End of the log of 'ci/sciurus17_ros2_check.launch.xml' in '${OPENROSDE_SCIURUS17_ENVIRONMENT}':"
+    tail -n 80 "${OPENROSDE_SCIURUS17_LAUNCH_LOG_FILE}"
+  fi
   kill -INT -- "-${OPENROSDE_SCIURUS17_LAUNCH_PID}" > /dev/null 2>&1
   for OPENROSDE_SCIURUS17_WAITED_SECONDS in $(seq 1 30); do
     kill -0 -- "-${OPENROSDE_SCIURUS17_LAUNCH_PID}" > /dev/null 2>&1 || break
     sleep 1
   done
   kill -KILL -- "-${OPENROSDE_SCIURUS17_LAUNCH_PID}" > /dev/null 2>&1
-  if [ "${OPENROSDE_SCIURUS17_CHECK_EXIT_CODE}" -ne 0 ]; then
-    echo "End of the log of 'ci/sciurus17_ros2_check.launch.xml' in '${OPENROSDE_SCIURUS17_ENVIRONMENT}':"
-    tail -n 80 "${OPENROSDE_SCIURUS17_LAUNCH_LOG_FILE}"
-  fi
   rm -f "${OPENROSDE_SCIURUS17_LAUNCH_LOG_FILE}"
   return "${OPENROSDE_SCIURUS17_CHECK_EXIT_CODE}"
 }
