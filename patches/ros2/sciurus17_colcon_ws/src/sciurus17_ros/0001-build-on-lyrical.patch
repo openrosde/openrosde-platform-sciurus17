@@ -1,0 +1,406 @@
+diff --git a/sciurus17_control/CMakeLists.txt b/sciurus17_control/CMakeLists.txt
+index 385b63b..b168d42 100644
+--- a/sciurus17_control/CMakeLists.txt
++++ b/sciurus17_control/CMakeLists.txt
+@@ -32,12 +32,13 @@ target_include_directories(
+   PRIVATE
+   include
+ )
+-ament_target_dependencies(
++target_link_libraries(
+   ${LIBRARY_NAME}
+-  hardware_interface
+-  pluginlib
+-  rclcpp
+-  rt_manipulators_cpp
++  PUBLIC
++  hardware_interface::hardware_interface
++  pluginlib::pluginlib
++  rclcpp::rclcpp
++  rt_manipulators_cpp::rt_manipulators_cpp
+ )
+ 
+ pluginlib_export_plugin_description_file(hardware_interface sciurus17_hardware.xml)
+diff --git a/sciurus17_control/include/sciurus17_control/sciurus17_hardware.hpp b/sciurus17_control/include/sciurus17_control/sciurus17_hardware.hpp
+index 941362b..8753fa5 100644
+--- a/sciurus17_control/include/sciurus17_control/sciurus17_hardware.hpp
++++ b/sciurus17_control/include/sciurus17_control/sciurus17_hardware.hpp
+@@ -48,12 +48,6 @@ public:
+   CallbackReturn on_init(
+     const hardware_interface::HardwareComponentInterfaceParams & params) override;
+ 
+-  SCIURUS17_CONTROL_PUBLIC
+-  std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
+-
+-  SCIURUS17_CONTROL_PUBLIC
+-  std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
+-
+   SCIURUS17_CONTROL_PUBLIC
+   CallbackReturn on_activate(const rclcpp_lifecycle::State & previous_state) override;
+ 
+diff --git a/sciurus17_control/launch/sciurus17_control.launch.py b/sciurus17_control/launch/sciurus17_control.launch.py
+index 4495d7d..78c8225 100644
+--- a/sciurus17_control/launch/sciurus17_control.launch.py
++++ b/sciurus17_control/launch/sciurus17_control.launch.py
+@@ -127,42 +127,42 @@ def generate_launch_description():
+         package='controller_manager',
+         executable='spawner',
+         output='screen',
+-        arguments=['right_arm_controller'],
++        arguments=['right_arm_controller', '--param-file', sciurus17_controllers],
+     )
+ 
+     spawn_right_gripper_controller = Node(
+         package='controller_manager',
+         executable='spawner',
+         output='screen',
+-        arguments=['right_gripper_controller'],
++        arguments=['right_gripper_controller', '--param-file', sciurus17_controllers],
+     )
+ 
+     spawn_left_arm_controller = Node(
+         package='controller_manager',
+         executable='spawner',
+         output='screen',
+-        arguments=['left_arm_controller'],
++        arguments=['left_arm_controller', '--param-file', sciurus17_controllers],
+     )
+ 
+     spawn_left_gripper_controller = Node(
+         package='controller_manager',
+         executable='spawner',
+         output='screen',
+-        arguments=['left_gripper_controller'],
++        arguments=['left_gripper_controller', '--param-file', sciurus17_controllers],
+     )
+ 
+     spawn_neck_controller = Node(
+         package='controller_manager',
+         executable='spawner',
+         output='screen',
+-        arguments=['neck_controller'],
++        arguments=['neck_controller', '--param-file', sciurus17_controllers],
+     )
+ 
+     spawn_waist_yaw_controller = Node(
+         package='controller_manager',
+         executable='spawner',
+         output='screen',
+-        arguments=['waist_yaw_controller'],
++        arguments=['waist_yaw_controller', '--param-file', sciurus17_controllers],
+     )
+ 
+     return LaunchDescription(
+diff --git a/sciurus17_control/src/sciurus17_hardware.cpp b/sciurus17_control/src/sciurus17_hardware.cpp
+index 908be49..9054803 100644
+--- a/sciurus17_control/src/sciurus17_hardware.cpp
++++ b/sciurus17_control/src/sciurus17_hardware.cpp
+@@ -134,40 +134,6 @@ CallbackReturn Sciurus17Hardware::on_init(
+   return CallbackReturn::SUCCESS;
+ }
+ 
+-std::vector<hardware_interface::StateInterface>
+-Sciurus17Hardware::export_state_interfaces()
+-{
+-  std::vector<hardware_interface::StateInterface> state_interfaces;
+-  for (const auto & joint : info_.joints) {
+-    state_interfaces.emplace_back(
+-      hardware_interface::StateInterface(
+-        joint.name, hardware_interface::HW_IF_POSITION, &hw_position_states_[joint.name]));
+-
+-    state_interfaces.emplace_back(
+-      hardware_interface::StateInterface(
+-        joint.name, hardware_interface::HW_IF_VELOCITY, &hw_velocity_states_[joint.name]));
+-
+-    state_interfaces.emplace_back(
+-      hardware_interface::StateInterface(
+-        joint.name, hardware_interface::HW_IF_EFFORT, &hw_effort_states_[joint.name]));
+-  }
+-
+-  return state_interfaces;
+-}
+-
+-std::vector<hardware_interface::CommandInterface>
+-Sciurus17Hardware::export_command_interfaces()
+-{
+-  std::vector<hardware_interface::CommandInterface> command_interfaces;
+-  for (const auto & joint : info_.joints) {
+-    command_interfaces.emplace_back(
+-      hardware_interface::CommandInterface(
+-        joint.name, hardware_interface::HW_IF_POSITION, &hw_position_commands_[joint.name]));
+-  }
+-
+-  return command_interfaces;
+-}
+-
+ CallbackReturn Sciurus17Hardware::on_activate(const rclcpp_lifecycle::State & /*previous_state*/)
+ {
+   // Set current timestamp to disable the communication timeout.
+@@ -187,6 +153,8 @@ CallbackReturn Sciurus17Hardware::on_activate(const rclcpp_lifecycle::State & /*
+       }
+     }
+     hw_position_commands_[joint.name] = std::clamp(present_position, limit_min, limit_max);
++    set_command(
++      joint.name + "/" + hardware_interface::HW_IF_POSITION, hw_position_commands_[joint.name]);
+   }
+   write(prev_comm_timestamp_, rclcpp::Duration::from_seconds(0));
+ 
+@@ -255,6 +223,15 @@ return_type Sciurus17Hardware::read(
+     hw_effort_states_[joint.name] = current * current_to_effort_[joint.name];
+   }
+ 
++  for (const auto & joint : info_.joints) {
++    set_state(
++      joint.name + "/" + hardware_interface::HW_IF_POSITION, hw_position_states_[joint.name]);
++    set_state(
++      joint.name + "/" + hardware_interface::HW_IF_VELOCITY, hw_velocity_states_[joint.name]);
++    set_state(
++      joint.name + "/" + hardware_interface::HW_IF_EFFORT, hw_effort_states_[joint.name]);
++  }
++
+   prev_comm_timestamp_ = steady_clock_.now();
+   return return_type::OK;
+ }
+@@ -271,6 +248,8 @@ return_type Sciurus17Hardware::write(
+   }
+ 
+   for (const auto & joint : info_.joints) {
++    hw_position_commands_[joint.name] =
++      get_command<double>(joint.name + "/" + hardware_interface::HW_IF_POSITION);
+     hardware_->set_position(joint.name, hw_position_commands_[joint.name]);
+   }
+ 
+diff --git a/sciurus17_examples/CMakeLists.txt b/sciurus17_examples/CMakeLists.txt
+index f34e2fb..2b9defe 100644
+--- a/sciurus17_examples/CMakeLists.txt
++++ b/sciurus17_examples/CMakeLists.txt
+@@ -26,6 +26,7 @@ find_package(image_transport REQUIRED)
+ find_package(message_filters REQUIRED)
+ find_package(moveit_ros_planning_interface REQUIRED)
+ find_package(OpenCV REQUIRED COMPONENTS core)
++find_package(jsoncpp REQUIRED)
+ find_package(pcl_conversions REQUIRED)
+ find_package(pcl_ros REQUIRED)
+ find_package(rclcpp REQUIRED)
+@@ -47,19 +48,19 @@ foreach(loop_var IN LISTS components_list)
+     src/${loop_var}.cpp)
+   target_compile_definitions(${loop_var}
+     PRIVATE "COMPOSITION_BUILDING_DLL")
+-  ament_target_dependencies(${loop_var}
+-    angles
+-    rclcpp_components
+-    rclcpp_action
+-    cv_bridge
+-    geometry_msgs
+-    image_geometry
+-    image_transport
+-    message_filters
+-    OpenCV
+-    rclcpp
+-    tf2_ros
+-    control_msgs)
++  target_link_libraries(${loop_var}
++    ${angles_TARGETS}
++    ${rclcpp_components_TARGETS}
++    ${rclcpp_action_TARGETS}
++    ${cv_bridge_TARGETS}
++    ${geometry_msgs_TARGETS}
++    ${image_geometry_TARGETS}
++    ${image_transport_TARGETS}
++    ${message_filters_TARGETS}
++    ${OpenCV_LIBS}
++    ${rclcpp_TARGETS}
++    ${tf2_ros_TARGETS}
++    ${control_msgs_TARGETS})
+ endforeach()
+ 
+ rclcpp_components_register_nodes(color_detection_2d "sciurus17_examples::ColorDetection2D")
+@@ -89,12 +90,10 @@ target_include_directories(
+   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+   $<INSTALL_INTERFACE:include>
+ )
+-ament_target_dependencies(
+-  ${LIBRARY_NAME}
+-  angles
+-  geometry_msgs
+-  tf2_geometry_msgs
+-)
++target_link_libraries(${LIBRARY_NAME}
++  ${angles_TARGETS}
++  ${geometry_msgs_TARGETS}
++  ${tf2_geometry_msgs_TARGETS})
+ 
+ ament_export_targets(export_${LIBRARY_NAME} HAS_LIBRARY_TARGET)
+ ament_export_dependencies(
+@@ -134,22 +133,21 @@ set(executable_list
+ foreach(loop_var IN LISTS executable_list)
+   add_executable(${loop_var} src/${loop_var}.cpp)
+   target_link_libraries(${loop_var} ${LIBRARY_NAME})
+-  ament_target_dependencies(${loop_var}
+-    rclcpp_action
+-    cv_bridge
+-    geometry_msgs
+-    image_geometry
+-    image_transport
+-    message_filters
+-    moveit_ros_planning_interface
+-    OpenCV
+-    pcl_ros
+-    pcl_conversions
+-    rclcpp
+-    tf2_ros
+-    tf2_geometry_msgs
+-    control_msgs
+-  )
++  target_link_libraries(${loop_var}
++    ${rclcpp_action_TARGETS}
++    ${cv_bridge_TARGETS}
++    ${geometry_msgs_TARGETS}
++    ${image_geometry_TARGETS}
++    ${image_transport_TARGETS}
++    ${message_filters_TARGETS}
++    ${moveit_ros_planning_interface_TARGETS}
++    ${OpenCV_LIBS}
++    ${pcl_ros_TARGETS}
++    ${pcl_conversions_TARGETS}
++    ${rclcpp_TARGETS}
++    ${tf2_ros_TARGETS}
++    ${tf2_geometry_msgs_TARGETS}
++    ${control_msgs_TARGETS})
+ 
+   install(TARGETS
+     ${loop_var}
+diff --git a/sciurus17_examples/src/aruco_detection.cpp b/sciurus17_examples/src/aruco_detection.cpp
+index 003dca4..6470156 100644
+--- a/sciurus17_examples/src/aruco_detection.cpp
++++ b/sciurus17_examples/src/aruco_detection.cpp
+@@ -16,7 +16,7 @@
+ // https://docs.opencv.org/4.2.0/d5/dae/tutorial_aruco_detection.html
+ // https://docs.ros.org/en/humble/Tutorials/Intermediate/Tf2/Writing-A-Tf2-Broadcaster-Cpp.html
+ 
+-#include <tf2_ros/transform_broadcaster.h>
++#include <tf2_ros/transform_broadcaster.hpp>
+ 
+ #include <memory>
+ #include <string>
+@@ -48,7 +48,8 @@ public:
+ 
+     // ArUcoマーカのデータセットを読み込む
+     // DICT_6x6_50は6x6ビットのマーカが50個収録されたもの
+-    marker_dict_ = cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_50);
++    marker_dict_ = cv::makePtr<cv::aruco::Dictionary>(
++      cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_50));
+ 
+     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
+   }
+diff --git a/sciurus17_examples/src/cartesian_path.cpp b/sciurus17_examples/src/cartesian_path.cpp
+index bc7cf8a..e8294ee 100644
+--- a/sciurus17_examples/src/cartesian_path.cpp
++++ b/sciurus17_examples/src/cartesian_path.cpp
+@@ -18,7 +18,7 @@
+ // /src/move_group_interface_tutorial.cpp
+ 
+ #include <angles/angles.h>
+-#include <tf2/LinearMath/Quaternion.h>
++#include <tf2/LinearMath/Quaternion.hpp>
+ 
+ #include <cmath>
+ #include <memory>
+diff --git a/sciurus17_examples/src/color_detection.cpp b/sciurus17_examples/src/color_detection.cpp
+index dbd3340..3193c1e 100644
+--- a/sciurus17_examples/src/color_detection.cpp
++++ b/sciurus17_examples/src/color_detection.cpp
+@@ -15,10 +15,10 @@
+ // Reference:
+ // https://www.opencv-srf.com/2010/09/object-detection-using-color-seperation.html
+ 
+-#include <message_filters/subscriber.h>
+-#include <message_filters/sync_policies/exact_time.h>
+-#include <message_filters/synchronizer.h>
+-#include <tf2_ros/transform_broadcaster.h>
++#include <message_filters/subscriber.hpp>
++#include <message_filters/sync_policies/exact_time.hpp>
++#include <message_filters/synchronizer.hpp>
++#include <tf2_ros/transform_broadcaster.hpp>
+ 
+ #include <cmath>
+ #include <iomanip>
+@@ -50,7 +50,7 @@ public:
+   {
+     color_sub_.subscribe(this, "/head_camera/color/image_raw", "raw");
+     depth_sub_.subscribe(this, "/head_camera/aligned_depth_to_color/image_raw", "raw");
+-    info_sub_.subscribe(this, "/head_camera/color/camera_info");
++    info_sub_.subscribe(*this, "/head_camera/color/camera_info", rclcpp::QoS(10));
+ 
+     sync_ = std::make_unique<message_filters::Synchronizer<ExactPolicy>>(
+       ExactPolicy(10), color_sub_, depth_sub_, info_sub_);
+diff --git a/sciurus17_examples/src/pick_and_place_tf.cpp b/sciurus17_examples/src/pick_and_place_tf.cpp
+index 3275da2..fa53ee9 100644
+--- a/sciurus17_examples/src/pick_and_place_tf.cpp
++++ b/sciurus17_examples/src/pick_and_place_tf.cpp
+@@ -19,8 +19,8 @@
+ // https://docs.ros.org/en/humble/Tutorials/Intermediate/Tf2/Writing-A-Tf2-Listener-Cpp.html
+ 
+ #include <angles/angles.h>
+-#include <tf2_ros/buffer.h>
+-#include <tf2_ros/transform_listener.h>
++#include <tf2_ros/buffer.hpp>
++#include <tf2_ros/transform_listener.hpp>
+ 
+ #include <chrono>
+ #include <cmath>
+diff --git a/sciurus17_examples/src/point_cloud_detection.cpp b/sciurus17_examples/src/point_cloud_detection.cpp
+index 9d2767a..26f9de8 100644
+--- a/sciurus17_examples/src/point_cloud_detection.cpp
++++ b/sciurus17_examples/src/point_cloud_detection.cpp
+@@ -33,9 +33,9 @@
+ #include <pcl/segmentation/extract_clusters.h>
+ #include <pcl/segmentation/sac_segmentation.h>
+ #include <pcl_conversions/pcl_conversions.h>
+-#include <tf2_ros/buffer.h>
+-#include <tf2_ros/transform_broadcaster.h>
+-#include <tf2_ros/transform_listener.h>
++#include <tf2_ros/buffer.hpp>
++#include <tf2_ros/transform_broadcaster.hpp>
++#include <tf2_ros/transform_listener.hpp>
+ 
+ #include <cmath>
+ #include <memory>
+diff --git a/sciurus17_moveit_config/launch/run_move_group.launch.py b/sciurus17_moveit_config/launch/run_move_group.launch.py
+index 5742e34..bcf9c51 100644
+--- a/sciurus17_moveit_config/launch/run_move_group.launch.py
++++ b/sciurus17_moveit_config/launch/run_move_group.launch.py
+@@ -3,6 +3,8 @@ import os
+ from ament_index_python.packages import get_package_share_directory
+ from launch import LaunchDescription
+ from launch.actions import DeclareLaunchArgument
++from launch.actions import GroupAction
++from launch.conditions import IfCondition
+ from launch.substitutions import LaunchConfiguration
+ from moveit_configs_utils import MoveItConfigsBuilder
+ from moveit_configs_utils.launches import generate_move_group_launch
+@@ -65,6 +67,10 @@ def generate_launch_description():
+         description='Set gz control config file path.',
+     )
+ 
++    declare_use_rviz = DeclareLaunchArgument(
++        'use_rviz', default_value='true', description='Use RViz or not.'
++    )
++
+     description_loader = RobotDescriptionLoader()
+     description_loader.port_name = LaunchConfiguration('port_name')
+     description_loader.baudrate = LaunchConfiguration('baudrate')
+@@ -106,8 +112,12 @@ def generate_launch_description():
+             declare_use_mock_components,
+             declare_gz_control_config_package,
+             declare_gz_control_config_file_path,
++            declare_use_rviz,
+             generate_move_group_launch(moveit_config),
+-            generate_moveit_rviz_launch(moveit_config),
++            GroupAction(
++                actions=[generate_moveit_rviz_launch(moveit_config)],
++                condition=IfCondition(LaunchConfiguration('use_rviz')),
++            ),
+             generate_static_virtual_joint_tfs_launch(moveit_config),
+         ]
+     )

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- OpenRoSDE-specific: the Sciurus17 on ROS 2 with MoveIt, which 'ci/check-ros2-arms.bash' starts in a container without network, for the CI only. -->
+  <!-- 'gazebo' simulates the robot in Gazebo without a window, and 'realworld' starts the launch file of the real robot on a mock hardware, which this file sets itself, so no argument can reach a real robot from here. -->
+  <arg name="environment">
+    <choice value="gazebo" />
+    <choice value="realworld" />
+  </arg>
+
+  <include file="$(find-pkg-share openrosde_sciurus17_launch)/launch/sciurus17_bringup_default_gazebo.launch.xml" if="$(eval '\'$(var environment)\' == \'gazebo\'')">
+    <arg name="gui" value="false" />
+  </include>
+  <include file="$(find-pkg-share openrosde_sciurus17_launch)/launch/sciurus17_bringup_default_realworld.launch.xml" if="$(eval '\'$(var environment)\' == \'realworld\'')">
+    <arg name="use_mock_hardware" value="true" />
+  </include>
+
+  <!-- Start MoveIt, as the panes of the platform do. -->
+  <include file="$(find-pkg-share openrosde_sciurus17_launch)/launch/sciurus17_moveit_default.launch.xml">
+    <arg name="environment" value="$(var environment)" />
+  </include>
+
+</launch>

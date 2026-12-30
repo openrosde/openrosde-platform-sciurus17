@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/rt-net/sciurus17_ros/tree/ros2 -->
+  <!-- Upstream default: $(find-pkg-share sciurus17_moveit_config)/launch/run_move_group.launch.py -->
+
+  <!-- 'environment' is 'gazebo' for the simulated robot, whose clock is that of the simulation, or 'realworld' for the real one. -->
+  <arg name="environment" description="Robot to work with">
+    <choice value="gazebo" />
+    <choice value="realworld" />
+  </arg>
+  <let name="use_gazebo" value="$(eval '\'$(var environment)\' == \'gazebo\'')" />
+
+  <!-- Start 'move_group' without RViz, which has its own launch file. -->
+  <!-- The action '/move_group' keeps the name that it has on ROS 1, while MoveIt 2 names it '/move_action'. -->
+  <group>
+    <set_parameter name="use_sim_time" value="$(var use_gazebo)" />
+    <set_remap from="move_action" to="move_group" />
+    <include file="$(find-pkg-share sciurus17_moveit_config)/launch/run_move_group.launch.py">
+      <arg name="use_gazebo" value="$(var use_gazebo)" />
+      <arg name="use_gazebo_head_camera" value="$(var use_gazebo)" />
+      <arg name="use_gazebo_chest_camera" value="$(var use_gazebo)" />
+      <arg name="gz_control_config_package" value="sciurus17_control" />
+      <arg name="gz_control_config_file_path" value="config/sciurus17_controllers.yaml" />
+      <arg name="use_rviz" value="false" />
+    </include>
+  </group>
+
+</launch>

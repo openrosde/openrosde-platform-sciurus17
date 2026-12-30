@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/rt-net/sciurus17_ros/tree/ros2/sciurus17_examples -->
+  <!-- Upstream default: $(find-pkg-share sciurus17_examples)/launch/example.launch.py -->
+
+  <!-- 'environment' is 'gazebo' for the simulated robot, whose clock is that of the simulation, or 'realworld' for the real one. -->
+  <arg name="environment" description="Robot to work with">
+    <choice value="gazebo" />
+    <choice value="realworld" />
+  </arg>
+  <let name="use_sim_time" value="false" />
+  <let name="use_sim_time" value="true" if="$(eval '\'$(var environment)\' == \'gazebo\'')" />
+
+  <!-- Name of an upstream example, which moves the robot as soon as it starts, such as 'pose_groupstate' or 'pick_and_place_right_arm_waist'. -->
+  <arg name="example" default="gripper_control" />
+
+  <!-- Start the example, which looks for MoveIt under the name '/move_action', while this platform keeps '/move_group' as on ROS 1. -->
+  <group>
+    <set_remap from="move_action" to="move_group" />
+    <include file="$(find-pkg-share sciurus17_examples)/launch/example.launch.py">
+      <arg name="example" value="$(var example)" />
+      <arg name="use_sim_time" value="$(var use_sim_time)" />
+    </include>
+  </group>
+
+</launch>
