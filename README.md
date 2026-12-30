@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://openrosde.org/">
+    <img src="https://raw.githubusercontent.com/openrosde/.github/main/profile/assets/robots/sciurus17.svg" alt="Silhouette of the Sciurus17" width="192" height="192">
+  </a>
+</p>
+
 # OpenRoSDE Platform Sciurus17
 
 The RT Sciurus17 platforms of [OpenRoSDE](https://github.com/openrosde/openrosde), read "Open Robotic SDE", the open-source Software Development Environment for collaborative robotics research maintained by [Coarobo GK](https://coarobo.com/): `sciurus17-ros1` on ROS 1 Noetic, and `sciurus17-ros2` on ROS 2 Lyrical beside it, in simulation.
