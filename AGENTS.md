@@ -4,13 +4,13 @@ Instructions for AI agents and people working on this repository, the platform o
 
 ## Repository Overview
 
-This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-sciurus17/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17` selects it.
+This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-sciurus17/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17-ros1` selects it.
 It holds the robot as sold, with its public drivers, on ROS 1 Noetic, and nothing else.
 
-- `env/sciurus17.env`, `docker/sciurus17-devel/Dockerfile`, and `docker/docker-compose-sciurus17.yaml`: The variables, the image layer, and the overlay of the platform.
-- `ros/sciurus17_catkin_ws/src/`: The packages `openrosde_sciurus17_launch` and `openrosde_sciurus17_behaviors`, beside the submodules `sciurus17_ros` and `sciurus17_description`.
-- `tmux/sciurus17.panes` and `terminator/sciurus17.config`: The panes of the terminal session, which stay the same in both files until Terminator leaves OpenRoSDE.
-- `docs/robot-platforms/sciurus17.md`: The guide of the platform.
+- `env/sciurus17-ros1.env`, `docker/sciurus17-ros1-devel/Dockerfile`, and `docker/docker-compose-sciurus17-ros1.yaml`: The variables, the image layer, and the overlay of the platform.
+- `ros1/sciurus17_catkin_ws/src/`: The packages `openrosde_sciurus17_launch` and `openrosde_sciurus17_behaviors`, beside the submodules `sciurus17_ros` and `sciurus17_description`.
+- `tmux/sciurus17-ros1.panes`: The panes of the `tmux` sessions of the platform.
+- `docs/robot-platforms/sciurus17-ros1.md`: The guide of the platform.
 
 <!-- shared-conventions:start -->
 
@@ -94,7 +94,7 @@ Another section of this file can add to these rules or name an exception, and th
 
 ## Safety Rules
 
-- Never run `scripts/sciurus17/bringup-ros-robot.bash` or `scripts/sciurus17/restart-chrony-service.bash`, or open the `default-realworld` layout, unless a person is with the robot and has asked for it, since the scripts reach the computer of the robot by SSH and the layout connects to the real robot.
+- Never run `scripts/sciurus17-ros1/bringup-ros-robot.bash` or `scripts/sciurus17-ros1/restart-chrony-service.bash`, or open the `default-realworld` layout, unless a person is with the robot and has asked for it, since the scripts reach the computer of the robot by SSH and the layout connects to the real robot.
 - Start no launch file from a script of `ci/`, unless it is a simulation that `ci/allowed-simulation-launches.txt` names.
 - Add no setup, serial number, network address, or product binding of a company, since these live in a private extension of that company.
 - Record any new third-party software in `NOTICE`, and keep this repository under the Apache License 2.0.
@@ -105,4 +105,4 @@ Another section of this file can add to these rules or name an exception, and th
 
 - The workflow `test-with-openrosde.yml` tests every pull request with `dev` of the core on the setups that use this platform, and publishes nothing.
 - Build the images and the workspaces on the Ubuntu development machine, as the Quick Start of `README.md` describes, or leave the full build to the CI and say so.
-- The core tests the commit of this repository that its `gitlab-ci/extensions.repos` pins, so a merged change reaches the CI of the core only once a pull request of the core moves that pin.
+- The core tests the commit of this repository that its `ci/extensions.repos` pins, so a merged change reaches the CI of the core only once a pull request of the core moves that pin.
