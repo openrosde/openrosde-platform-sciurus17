@@ -6,7 +6,7 @@
   <!-- Upstream default: $(find-pkg-share sciurus17_control)/launch/sciurus17_control.launch.py -->
 
   <!-- This file has never run on a real Sciurus17: it has run with 'use_mock_hardware' alone. -->
-  <!-- The driver holds the arms where they are and turns the torque of every motor on as soon as it starts. -->
+  <!-- The driver turns the torque of every motor on as soon as it starts, and holds each joint where it is, or brings it back to its nearest limit when it rests beyond it. -->
 
   <!-- Serial port of the robot, which the udev rule of the upstream package 'sciurus17_tools' creates. -->
   <arg name="port_name" default="/dev/sciurus17spine" />

@@ -34,6 +34,9 @@ ros2 launch openrosde_sciurus17_launch sciurus17_rviz_default.launch.xml environ
 
 `use_mock_hardware:=true` runs the bringup of the real robot with no robot, on joints that follow their commands.
 
+> [!WARNING]
+> An example moves the robot as soon as it starts, the grippers with the default `gripper_control`, so start one on the real robot only with a person standing by the robot.
+
 ## Launch Files
 
 | Launch File                                      | Description                                                                                 |

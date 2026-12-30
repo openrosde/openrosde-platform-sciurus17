@@ -30,8 +30,8 @@ bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17-ros2
 | Domain    | `OPENROSDE_ROS2_DOMAIN_ID=0`, which every machine of the session must share                                                    |
 
 RT Corporation releases its ROS 2 packages for Jazzy, so the workspace builds them from the Git submodules `sciurus17_ros`, `sciurus17_description`, and `rt_manipulators_cpp`, each pinned at one commit.
-`patches/ros2/sciurus17_colcon_ws/src/sciurus17_ros/0001-build-on-lyrical.patch` makes them build and run on Lyrical.
-The package `usb_cam` is not released for Lyrical, so no launch file of this platform starts the chest camera of the real robot.
+In `patches/ros2/sciurus17_colcon_ws/src/sciurus17_ros/`, `0001-build-on-lyrical.patch` makes them build and run on Lyrical, and `0002-refuse-unread-joint-positions.patch` keeps the torque off when a motor does not give its position at the start.
+No launch file of this platform starts a camera of the real robot: the driver of its chest camera, `usb_cam`, is not released for Lyrical, and the image holds no driver of its head camera, a RealSense.
 
 ## 🔀 Name Changes
 
@@ -55,6 +55,8 @@ Open the `tmux` session of the simulation, whose panes start the bringup, RViz, 
 bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 ```
 
+Press `l` in each pane, which keeps the simulation on this machine, away from a real robot on the network.
+
 Plan and execute a motion with the panel `MotionPlanning` of RViz, or send a goal to the action `/move_group`.
 The cameras of the head and of the chest publish on `/head_camera/color/image_raw` and `/chest_camera/image_raw`.
 
@@ -63,6 +65,9 @@ The [examples of RT Corporation](https://github.com/rt-net/sciurus17_ros/tree/ro
 ```shell
 ros2 launch openrosde_sciurus17_launch sciurus17_example_default.launch.xml environment:=gazebo example:=pose_groupstate
 ```
+
+> [!WARNING]
+> An example moves the robot as soon as it starts, so start one with `environment:=realworld` only with a person standing by the robot.
 
 ## 🧰 Mock Hardware
 
@@ -77,6 +82,7 @@ ros2 launch openrosde_sciurus17_launch sciurus17_bringup_default_realworld.launc
 > [!CAUTION]
 > Nobody has run these steps on a real Sciurus17, since the maintainers of this platform have no access to the robot.
 > The driver turns the torque of every motor on as soon as it starts, and the arms fall once it stops, so support them and keep everyone out of their reach.
+> The driver holds each joint where it is, but a joint that rests beyond its limit moves back to it at once.
 
 The driver talks to the motors over the USB cable of the robot, so it runs on the machine that the cable is plugged into.
 
@@ -87,7 +93,7 @@ The driver talks to the motors over the USB cable of the robot, so it runs on th
     bash ./RUN-TMUX-SESSION.bash "${USER}" default-realworld
     ```
 
-3. Start RViz and MoveIt from their panes, then plan a first motion at a low speed.
+3. Start RViz and MoveIt from their panes, then plan a first motion at a low speed, with `Velocity Scaling` and `Accel. Scaling` of the panel `MotionPlanning` at `0.1`.
 
 ## 📋 Launch Files Reference
 
@@ -114,7 +120,7 @@ ros2 launch openrosde_launch flexbe_webui_default.launch.xml
 Start the bringup and MoveIt, then load the `Sciurus17 Example Behavior` behavior in the WebUI and start it.
 
 > [!WARNING]
-> The behavior moves the arms as soon as it starts, so start it on the real robot only with a person standing by the robot.
+> The behavior moves the arms as soon as it starts, at a tenth of the top speed of their joints, so start it on the real robot only with a person standing by the robot.
 
 ## 🧪 Continuous Integration
 

@@ -13,9 +13,6 @@
   <arg name="use_head_camera" default="true" />
   <arg name="use_chest_camera" default="true" />
 
-  <!-- Controllers of the arms, the grippers, the neck, and the waist, which the real robot runs too. -->
-  <arg name="controller_config_file" default="$(find-pkg-share sciurus17_control)/config/sciurus17_controllers.yaml" />
-
   <!-- Follow the clock of the simulation. -->
   <set_parameter name="use_sim_time" value="true" />
 
@@ -41,8 +38,8 @@
     <param name="config_file" value="$(find-pkg-share sciurus17_gazebo)/config/bridge.yaml" />
   </node>
 
-  <!-- Start the controllers with their settings, which a controller no longer inherits from Gazebo on Lyrical. -->
-  <node pkg="controller_manager" exec="spawner" name="spawner_controllers" output="screen" args="joint_state_broadcaster right_arm_controller right_gripper_controller left_arm_controller left_gripper_controller neck_controller waist_yaw_controller --controller-manager-timeout 120 --param-file $(var controller_config_file)" />
+  <!-- Start the controllers of the arms, the grippers, the neck, and the waist, which the real robot runs too, with their settings, which a controller no longer inherits from Gazebo on Lyrical. -->
+  <node pkg="controller_manager" exec="spawner" name="spawner_controllers" output="screen" args="joint_state_broadcaster right_arm_controller right_gripper_controller left_arm_controller left_gripper_controller neck_controller waist_yaw_controller --controller-manager-timeout 120 --param-file $(find-pkg-share sciurus17_control)/config/sciurus17_controllers.yaml" />
 
   <!-- Maximize the Gazebo window after it opens. -->
   <executable cmd="$(find-pkg-prefix openrosde_launch)/lib/openrosde_launch/maximize-app-window.bash Gazebo" if="$(var gui)" />
