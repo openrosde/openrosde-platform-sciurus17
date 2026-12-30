@@ -24,6 +24,11 @@ bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 ## Real Robot
 
 The launch files have never run on a real Sciurus17, as the [guide of the platform](../../../../docs/robot-platforms/sciurus17-ros2.md#-real-robot) says.
+
+> [!CAUTION]
+> The driver turns the torque of every motor on as soon as it starts, and the arms fall once it stops, so support them and keep everyone out of their reach.
+> The driver holds each joint where it is, but a joint that rests beyond its limit moves back to it at once.
+
 Recommended startup order:
 
 ```shell
@@ -35,7 +40,7 @@ ros2 launch openrosde_sciurus17_launch sciurus17_rviz_default.launch.xml environ
 `use_mock_hardware:=true` runs the bringup of the real robot with no robot, on joints that follow their commands.
 
 > [!WARNING]
-> An example moves the robot as soon as it starts, the grippers with the default `gripper_control`, so start one on the real robot only with a person standing by the robot.
+> An example moves the robot as soon as it starts, both arms and then the grippers with the default `gripper_control`, so start one on the real robot only with a person standing by the robot.
 
 ## Launch Files
 

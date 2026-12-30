@@ -38,14 +38,19 @@ No launch file of this platform starts a camera of the real robot: the driver of
 Both platforms start the same parts of the robot.
 These names change on ROS 2, so an application that uses one of them needs the new one:
 
-| Name                   | ROS 1                                                                                    | ROS 2                                                                |
-| ---------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Launch files of MoveIt | `sciurus17_moveit_default_gazebo.launch` and `sciurus17_moveit_default_realworld.launch` | `sciurus17_moveit_default.launch.xml environment:=<environment>`     |
-| Launch file of RViz    | `sciurus17_rviz_default.launch`                                                          | `sciurus17_rviz_default.launch.xml environment:=<environment>`       |
-| Action of the grippers | `control_msgs/GripperCommand`                                                            | `control_msgs/action/ParallelGripperCommand`                         |
-| Robot description      | Parameter `/robot_description`                                                           | Topic `/robot_description`, a latched `std_msgs/msg/String`          |
-| SRDF                   | Parameter `/robot_description_semantic`                                                  | Topic `/robot_description_semantic`, a latched `std_msgs/msg/String` |
-| Action of MoveIt       | `/move_group`                                                                            | `/move_group`, which upstream names `/move_action`                   |
+| Name                        | ROS 1                                                                                                             | ROS 2                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Launch files of MoveIt      | `sciurus17_moveit_default_gazebo.launch` and `sciurus17_moveit_default_realworld.launch`                          | `sciurus17_moveit_default.launch.xml environment:=<environment>`                      |
+| Launch file of RViz         | `sciurus17_rviz_default.launch`                                                                                   | `sciurus17_rviz_default.launch.xml environment:=<environment>`                        |
+| Groups of the grippers      | `r_hand_group` and `l_hand_group`                                                                                 | `r_gripper_group` and `l_gripper_group`                                               |
+| Joints of the grippers      | `r_hand_joint` and `l_hand_joint`                                                                                 | `r_gripper_joint` and `l_gripper_joint`                                               |
+| Controllers                 | Under `/sciurus17/controller1` to `/sciurus17/controller3`, such as `/sciurus17/controller1/right_arm_controller` | At the root, such as `/right_arm_controller`                                          |
+| Controllers of the grippers | `right_hand_controller` and `left_hand_controller`                                                                | `right_gripper_controller` and `left_gripper_controller`                              |
+| Topics of the cameras       | `/sciurus17/camera/color/image_raw` and `/sciurus17/chest_camera_node/image`                                      | `/head_camera/color/image_raw` and `/chest_camera/image_raw`, in the simulation alone |
+| Action of the grippers      | `control_msgs/GripperCommand`                                                                                     | `control_msgs/action/ParallelGripperCommand`                                          |
+| Robot description           | Parameter `/robot_description`                                                                                    | Topic `/robot_description`, a latched `std_msgs/msg/String`                           |
+| SRDF                        | Parameter `/robot_description_semantic`                                                                           | Topic `/robot_description_semantic`, a latched `std_msgs/msg/String`                  |
+| Action of MoveIt            | `/move_group`                                                                                                     | `/move_group`, which upstream names `/move_action`                                    |
 
 ## 🎮 Gazebo Simulation
 

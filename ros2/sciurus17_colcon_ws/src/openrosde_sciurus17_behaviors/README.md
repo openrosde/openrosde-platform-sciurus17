@@ -15,6 +15,9 @@ ros2 launch openrosde_launch flexbe_webui_default.launch.xml
 
 The behavior moves the arm with MoveIt, so start the bringup and MoveIt first.
 
+> [!WARNING]
+> The behavior moves the arms as soon as it starts, at a tenth of the top speed of their joints, so start it on the real robot only with a person standing by the robot.
+
 ## Behaviors
 
 | Behavior | Description |
