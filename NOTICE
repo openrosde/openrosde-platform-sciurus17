@@ -36,3 +36,9 @@ This repository pins `sciurus17_ros` of RT Corporation, https://github.com/rt-ne
 This repository pins `sciurus17_description` of RT Corporation, https://github.com/rt-net/sciurus17_description, as a Git submodule that it does not redistribute, licensed under the non-commercial license of RT Corporation (非商用使用許諾規約) of its `LICENSE` file, which allows research and education only and requires a prior agreement with RT Corporation for any commercial use.
 
 The image `sciurus17-ros1-devel`, built from `docker/sciurus17-ros1-devel/Dockerfile`, installs `ros-noetic-realsense2-camera` and `ros-noetic-realsense2-description` of Intel Corporation, https://github.com/IntelRealSense/realsense-ros, licensed under the Apache License, Version 2.0.
+
+This repository pins `sciurus17_ros` and `rt_manipulators_cpp` of RT Corporation for ROS 2, https://github.com/rt-net/sciurus17_ros and https://github.com/rt-net/rt_manipulators_cpp, as Git submodules of `ros2/sciurus17_colcon_ws/src/` that it does not redistribute, licensed under the Apache License, Version 2.0, and the patches of `patches/ros2/sciurus17_colcon_ws/src/sciurus17_ros/` modify files of `sciurus17_ros` under the same license.
+
+This repository pins the branch `ros2` of `sciurus17_description` of RT Corporation, https://github.com/rt-net/sciurus17_description, as a Git submodule of `ros2/sciurus17_colcon_ws/src/` that it does not redistribute, under the same non-commercial license.
+
+The image `sciurus17-ros2-devel` caches the models `Ground Plane`, `Sun`, and `Table` of OpenRobotics from Gazebo Fuel, https://app.gazebosim.org/OpenRobotics, dedicated to the public domain under Creative Commons Zero v1.0 Universal.
