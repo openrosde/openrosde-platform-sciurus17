@@ -121,3 +121,20 @@ Start the bringup and MoveIt, then load the `Sciurus17 Example Behavior` behavio
 - The CI of the core builds `sciurus17-ros2-devel` on the base image of ROS 2 and tests the setup `sciurus17-ros2`: it builds the colcon workspace, checks the robot model through `rosbridge`, and loads every launch entry point of the panes with `ros2 launch --show-args`.
 - `ci/check-in-container.bash` then runs `ci/check-ros2-arms.bash` in the container with no network, which starts `ci/sciurus17_ros2_check.launch.xml` with the robot in Gazebo without a window, then with the launch file of the real robot on a mock hardware.
 - `ci/check-ros2-arms.py` checks in each the controllers, plans and executes motions of both arms, the neck, and the waist through `/move_group`, and opens and closes both grippers, and it checks the images of both cameras in Gazebo.
+
+## 📜 Third-Party Software and Licensing
+
+This platform is distributed under the [Apache License 2.0](../../LICENSE).
+Its colcon workspace builds three Git submodules of RT Corporation, and its image holds three models of Gazebo Fuel, each under its own license:
+
+| Component                                 | Source                                                                                                                               | License                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `sciurus17_ros`                           | Git submodule from [https://github.com/rt-net/sciurus17_ros](https://github.com/rt-net/sciurus17_ros), branch `ros2`                 | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) (RT Corporation) |
+| `rt_manipulators_cpp`                     | Git submodule from [https://github.com/rt-net/rt_manipulators_cpp](https://github.com/rt-net/rt_manipulators_cpp), branch `ros2`     | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) (RT Corporation) |
+| `sciurus17_description`                   | Git submodule from [https://github.com/rt-net/sciurus17_description](https://github.com/rt-net/sciurus17_description), branch `ros2` | Non-commercial license of RT Corporation (非商用使用許諾規約)            |
+| Models `Ground Plane`, `Sun`, and `Table` | Gazebo Fuel, from [https://app.gazebosim.org/OpenRobotics](https://app.gazebosim.org/OpenRobotics)                                   | [CC0-1.0](https://spdx.org/licenses/CC0-1.0.html) (OpenRobotics)         |
+
+> [!WARNING]
+> `sciurus17_description` holds the description and the meshes of the robot under the non-commercial license of RT Corporation, which allows research and education only.
+> Any commercial use needs a prior agreement with RT Corporation, as its license says: [https://github.com/rt-net/sciurus17_description/blob/ros2/LICENSE](https://github.com/rt-net/sciurus17_description/blob/ros2/LICENSE).
+> This repository only pins it as a Git submodule and never redistributes it.
