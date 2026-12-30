@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # This script checks that the Sciurus17 runs on ROS 2 with its controllers and MoveIt, as part of the CI of OpenRoSDE.
-# It starts 'ci/sciurus17_ros2_check.launch.xml' twice: with the robot in Gazebo without a window, then with the launch file of the real robot on a mock hardware, whose joints follow their commands and which reaches no robot.
+# It starts 'ci/sciurus17_ros2_check.launch.xml' three times: with the robot in Gazebo without a window, then with the launch file of the real robot on a mock hardware, whose joints follow their commands and which reaches no robot, then with the same file and the real driver on the motors that 'ci/simulate-motor-bus.py' simulates.
 # The ROS client 'ci/check-ros2-arms.py' then checks the controllers and the cameras, plans and executes motions of both arms, the neck, and the waist through '/move_group', and opens and closes both grippers.
 # It starts nothing in a container with a network interface other than the loopback that is up, so that only the simulated robot can move, as in the container of the CI, which is disconnected from every network before any check runs.
 # 'ci/check-no-motion.bash' of the core allows its launch file, since 'ci/allowed-simulation-launches.txt' names it.
@@ -66,10 +66,22 @@ function openrosde-sciurus17-check-environment () {
 
 ################################################################################
 
-# Check both environments, one after the other, since the controllers of both take the same names, and fail if any failed.
+# Check the environments one after the other, since their controllers take the same names, and fail if any failed.
 OPENROSDE_SCIURUS17_EXIT_CODE=0
 echo "Starting the Sciurus17 on ROS 2 in Gazebo, with no network..."
 openrosde-sciurus17-check-environment gazebo --use-sim-time --cameras || OPENROSDE_SCIURUS17_EXIT_CODE=1
 echo "Starting the launch file of the real Sciurus17 on ROS 2 on a mock hardware, with no network..."
 openrosde-sciurus17-check-environment realworld || OPENROSDE_SCIURUS17_EXIT_CODE=1
+
+# Start the simulated motors before the driver, whose port is the link that they create, and stop them after it, which tells whether a motor would have jumped.
+echo "Starting the real driver of the Sciurus17 on ROS 2 on simulated motors, with no network..."
+python3 "${OPENROSDE_SCIURUS17_CI_DIR}/simulate-motor-bus.py" /tmp/openrosde-sciurus17-motors < /dev/null &
+OPENROSDE_SCIURUS17_MOTORS_PID=$!
+for _ in $(seq 1 10); do
+  [ ! -L /tmp/openrosde-sciurus17-motors ] || break
+  sleep 1
+done
+openrosde-sciurus17-check-environment motors || OPENROSDE_SCIURUS17_EXIT_CODE=1
+kill -TERM "${OPENROSDE_SCIURUS17_MOTORS_PID}" > /dev/null 2>&1
+wait "${OPENROSDE_SCIURUS17_MOTORS_PID}" || OPENROSDE_SCIURUS17_EXIT_CODE=1
 exit "${OPENROSDE_SCIURUS17_EXIT_CODE}"

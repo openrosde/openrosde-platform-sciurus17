@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Check the Sciurus17 on ROS 2, as 'ci/check-ros2-arms.bash' starts it, in Gazebo or on a mock hardware, with no network.
+"""Check the Sciurus17 on ROS 2, as 'ci/check-ros2-arms.bash' starts it, in Gazebo, on a mock hardware, or on simulated motors, with no network.
 
 It checks, with a timeout:
 - that the controller manager runs the controllers of the arms, the grippers, the neck, and the waist,
