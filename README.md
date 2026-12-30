@@ -12,9 +12,9 @@ It is an extension that OpenRoSDE finds by name once it is cloned into `extensio
 
 ## 🤖 Robot Platform
 
-| Platform    | Robot                                                 | ROS          | Documentation                                                          |
-| ----------- | ----------------------------------------------------- | ------------ | ---------------------------------------------------------------------- |
-| `sciurus17` | [RT Sciurus17](https://rt-net.jp/products/sciurus17/) | ROS 1 Noetic | [docs/robot-platforms/sciurus17.md](docs/robot-platforms/sciurus17.md) |
+| Platform         | Robot                                                 | ROS          | Documentation                                                                    |
+| ---------------- | ----------------------------------------------------- | ------------ | -------------------------------------------------------------------------------- |
+| `sciurus17-ros1` | [RT Sciurus17](https://rt-net.jp/products/sciurus17/) | ROS 1 Noetic | [docs/robot-platforms/sciurus17-ros1.md](docs/robot-platforms/sciurus17-ros1.md) |
 
 ## 🚀 Quick Start
 
@@ -34,7 +34,7 @@ It is an extension that OpenRoSDE finds by name once it is cloned into `extensio
 3. Switch to the platform, which also clones the Git submodules of every extension and applies their patches:
 
     ```shell
-    bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17
+    bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17-ros1
     ```
 
 4. Pull or build the Docker images, then run the container and build the Catkin workspaces:
@@ -58,14 +58,13 @@ Update the platform with `git -C extensions/openrosde-platform-sciurus17 pull`, 
 
 | Path                                        | Content                                                                                                                                                  |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `env/sciurus17.env`                         | Default setup of the platform, which `bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17` copies to `.env.custom` of the core.                                  |
-| `docker/sciurus17-devel/Dockerfile`         | Platform image `sciurus17-devel`, built on the image `openrosde-base` of the core.                                                                       |
-| `docker/docker-compose-sciurus17.yaml`      | Docker Compose overlay of the platform.                                                                                                                  |
-| `ros/sciurus17_catkin_ws/`                  | Catkin workspace with `openrosde_sciurus17_launch`, `openrosde_sciurus17_behaviors`, and the Git submodules `sciurus17_ros` and `sciurus17_description`. |
-| `tmux/sciurus17.panes`                      | Panes of the `tmux` sessions of the platform.                                                                                                            |
-| `terminator/sciurus17.config`               | Terminator layouts of the platform, until `tmux` replaces them.                                                                                          |
-| `scripts/sciurus17/`                        | Bringup of the robot over SSH and restart of Chrony on the robot.                                                                                        |
-| `docs/robot-platforms/sciurus17.md`         | Documentation of the platform.                                                                                                                           |
+| `env/sciurus17-ros1.env`                    | Default setup of the platform, which `bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17-ros1` copies to `.env.custom` of the core.                             |
+| `docker/sciurus17-ros1-devel/Dockerfile`    | Platform image `sciurus17-ros1-devel`, built on the image `openrosde-base-ros1` of the core.                                                             |
+| `docker/docker-compose-sciurus17-ros1.yaml` | Docker Compose overlay of the platform.                                                                                                                  |
+| `ros1/sciurus17_catkin_ws/`                 | Catkin workspace with `openrosde_sciurus17_launch`, `openrosde_sciurus17_behaviors`, and the Git submodules `sciurus17_ros` and `sciurus17_description`. |
+| `tmux/sciurus17-ros1.panes`                 | Panes of the `tmux` sessions of the platform.                                                                                                            |
+| `scripts/sciurus17-ros1/`                   | Bringup of the robot over SSH and restart of Chrony on the robot.                                                                                        |
+| `docs/robot-platforms/sciurus17-ros1.md`    | Documentation of the platform.                                                                                                                           |
 | `.github/workflows/test-with-openrosde.yml` | Workflow that tests this platform with the core of OpenRoSDE, as [Continuous Integration](#-continuous-integration) describes.                           |
 | `.gitmodules`                               | Git submodules of the Catkin workspace, which `bash ./scripts/update-git-submodules.bash` of the core clones.                                            |
 | `LICENSE`                                   | Text of the Apache License 2.0.                                                                                                                          |
@@ -75,26 +74,26 @@ The layout is the one of the core, which the [Extensions](https://github.com/ope
 
 ## 📖 Documentation
 
-| Document                                                                                               | Description                                                      |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| [Robot Platforms / Sciurus17](docs/robot-platforms/sciurus17.md)                                       | RT Sciurus17 configuration, simulation, and operation            |
-| [`openrosde_sciurus17_launch`](ros/sciurus17_catkin_ws/src/openrosde_sciurus17_launch/README.md)       | Launch files of the platform                                     |
-| [`openrosde_sciurus17_behaviors`](ros/sciurus17_catkin_ws/src/openrosde_sciurus17_behaviors/README.md) | FlexBE behaviors of the platform                                 |
-| [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)                     | Full setup guide of the core of OpenRoSDE                        |
-| [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)                       | How OpenRoSDE finds the files of a cloned extension and tests it |
+| Document                                                                                                | Description                                                      |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [Robot Platforms / Sciurus17](docs/robot-platforms/sciurus17-ros1.md)                                   | RT Sciurus17 configuration, simulation, and operation            |
+| [`openrosde_sciurus17_launch`](ros1/sciurus17_catkin_ws/src/openrosde_sciurus17_launch/README.md)       | Launch files of the platform                                     |
+| [`openrosde_sciurus17_behaviors`](ros1/sciurus17_catkin_ws/src/openrosde_sciurus17_behaviors/README.md) | FlexBE behaviors of the platform                                 |
+| [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)                      | Full setup guide of the core of OpenRoSDE                        |
+| [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)                        | How OpenRoSDE finds the files of a cloned extension and tests it |
 
 ## 🧪 Continuous Integration
 
 `.github/workflows/test-with-openrosde.yml` runs on every push to `dev` or `main`, on every pull request, and by hand (`workflow_dispatch`).
 It calls the reusable workflow `extension.yml` of the core, `openrosde/openrosde/.github/workflows/extension.yml@dev` with `core-ref: dev`, which publishes nothing:
 
-- It checks out the core on `dev` and clones the public extensions that `gitlab-ci/extensions.repos` of the core pins.
+- It checks out the core on `dev` and clones the public extensions that `ci/extensions.repos` of the core pins.
 - It checks out the commit under test in place of the pinned clone of this platform, so that a pull request from a fork is tested too.
 - It tests only the setups that activate this platform, and builds the image of the platform locally on the published images of the core.
 - It builds the Catkin workspaces in that image, then checks every launch entry point of the panes in a container with no network.
 - It also checks that no script of the CI can move a robot, and that the meshes of the workspaces convert into valid GLB files.
 
-The CI of the core of OpenRoSDE tests this platform at the commit that `gitlab-ci/extensions.repos` of the core pins: it builds or reuses the image `ghcr.io/openrosde/sciurus17-devel`, builds the Catkin workspaces in it, and checks every launch entry point of the panes.
+The CI of the core of OpenRoSDE tests this platform at the commit that `ci/extensions.repos` of the core pins: it builds or reuses the image `ghcr.io/openrosde/sciurus17-ros1-devel`, builds the Catkin workspaces in it, and checks every launch entry point of the panes.
 It publishes the image as `dev` or `main` from those branches of the core, and under the tag of a release of the core, such as `v3.0.0`.
 
 This platform holds no `ci/check-in-container.bash` of its own.
@@ -142,14 +141,14 @@ See [`LICENSE`](LICENSE) for the license, and [`NOTICE`](NOTICE) for the MIT not
 ## 📜 Third-Party Software
 
 This repository holds no third-party code apart from the Git submodules that it pins, which it does not redistribute.
-The image `sciurus17-devel` and the Catkin workspace bring the third-party software below, each under its own license, as [`NOTICE`](NOTICE) records.
+The image `sciurus17-ros1-devel` and the Catkin workspace bring the third-party software below, each under its own license, as [`NOTICE`](NOTICE) records.
 
-| Component                                                                        | Source                                                                                               | License                                                                                                                          |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `sciurus17_ros`                                                                  | Git submodule from https://github.com/rt-net/sciurus17_ros, branch `master`, commit `2a3cdeb`        | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) (RT Corporation)                                                         |
-| `sciurus17_description`                                                          | Git submodule from https://github.com/rt-net/sciurus17_description, branch `main`, commit `21a7720`  | Non-commercial license of RT Corporation (非商用使用許諾規約), https://github.com/rt-net/sciurus17_description/blob/main/LICENSE |
-| Intel RealSense packages `realsense2_camera` and `realsense2_description`        | Debian packages of the image `sciurus17-devel`, from https://github.com/IntelRealSense/realsense-ros | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) (Intel Corporation)                                                      |
-| ROS Noetic, Gazebo, FlexBE, and the other packages of the image `openrosde-base` | The core of OpenRoSDE, https://github.com/openrosde/openrosde                                        | Per upstream, such as BSD, Apache-2.0, or MIT                                                                                    |
+| Component                                                                             | Source                                                                                                    | License                                                                                                                          |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `sciurus17_ros`                                                                       | Git submodule from https://github.com/rt-net/sciurus17_ros, branch `master`, commit `2a3cdeb`             | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) (RT Corporation)                                                         |
+| `sciurus17_description`                                                               | Git submodule from https://github.com/rt-net/sciurus17_description, branch `main`, commit `21a7720`       | Non-commercial license of RT Corporation (非商用使用許諾規約), https://github.com/rt-net/sciurus17_description/blob/main/LICENSE |
+| Intel RealSense packages `realsense2_camera` and `realsense2_description`             | Debian packages of the image `sciurus17-ros1-devel`, from https://github.com/IntelRealSense/realsense-ros | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) (Intel Corporation)                                                      |
+| ROS Noetic, Gazebo, FlexBE, and the other packages of the image `openrosde-base-ros1` | The core of OpenRoSDE, https://github.com/openrosde/openrosde                                             | Per upstream, such as BSD, Apache-2.0, or MIT                                                                                    |
 
 > [!WARNING]
 > `sciurus17_description`, which holds the description and the meshes of the robot, is licensed under the non-commercial license of RT Corporation, which allows research and education only.

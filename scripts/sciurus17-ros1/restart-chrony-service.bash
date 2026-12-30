@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# This script restarts the Chrony service on the Sciurus17 robot by SSH, as 'RESTART-CHRONY-SERVICE.bash' calls it when 'sciurus17' is the active platform.
+# This script restarts the Chrony service on the Sciurus17 robot by SSH, as 'RESTART-CHRONY-SERVICE.bash' calls it when 'sciurus17-ros1' is the active platform.
 # It runs with every 'OPENROSDE_*' variable exported by 'scripts/load-openrosde-env.bash'.
 #
-# Usage: bash ./scripts/sciurus17/restart-chrony-service.bash
+# Usage: bash ./scripts/sciurus17-ros1/restart-chrony-service.bash
 
 ################################################################################
 

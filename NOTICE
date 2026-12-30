@@ -35,4 +35,4 @@ This repository pins `sciurus17_ros` of RT Corporation, https://github.com/rt-ne
 
 This repository pins `sciurus17_description` of RT Corporation, https://github.com/rt-net/sciurus17_description, as a Git submodule that it does not redistribute, licensed under the non-commercial license of RT Corporation (非商用使用許諾規約) of its `LICENSE` file, which allows research and education only and requires a prior agreement with RT Corporation for any commercial use.
 
-The image `sciurus17-devel`, built from `docker/sciurus17-devel/Dockerfile`, installs `ros-noetic-realsense2-camera` and `ros-noetic-realsense2-description` of Intel Corporation, https://github.com/IntelRealSense/realsense-ros, licensed under the Apache License, Version 2.0.
+The image `sciurus17-ros1-devel`, built from `docker/sciurus17-ros1-devel/Dockerfile`, installs `ros-noetic-realsense2-camera` and `ros-noetic-realsense2-description` of Intel Corporation, https://github.com/IntelRealSense/realsense-ros, licensed under the Apache License, Version 2.0.

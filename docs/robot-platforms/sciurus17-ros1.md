@@ -24,11 +24,11 @@ Clone this platform into `extensions/` of the core of OpenRoSDE, then switch to 
 
 ```shell
 git clone https://github.com/openrosde/openrosde-platform-sciurus17.git extensions/openrosde-platform-sciurus17
-bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17
+bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17-ros1
 ```
 
 > [!NOTE]
-> The switch creates the `.env.custom` file of the core with the RT Sciurus17 configuration of `env/sciurus17.env`, then clones the Git submodules of every extension and applies their patches.
+> The switch creates the `.env.custom` file of the core with the RT Sciurus17 configuration of `env/sciurus17-ros1.env`, then clones the Git submodules of every extension and applies their patches.
 
 ## 🌐 Network Configuration
 
@@ -41,7 +41,7 @@ The RT Sciurus17 robot uses mDNS host names for network discovery.
 To connect to the real robot, update the ROS master hostname in `.env.custom`:
 
 ```shell
-OPENROSDE_ROS_MASTER_HOSTNAME=sciurus-host.local
+OPENROSDE_ROS_REMOTE_HOSTNAME=sciurus-host.local
 ```
 
 ## 🚀 Gazebo Simulation
@@ -52,7 +52,6 @@ Start the RT Sciurus17 Gazebo simulation using the `tmux` session of the platfor
 bash ./RUN-TMUX-SESSION.bash #[docker-project] default-gazebo
 ```
 
-The Terminator layout of earlier releases still opens with `bash ./RUN-TERMINATOR-TERMINAL.bash #[docker-project] default-gazebo`.
 
 Or start the launch files manually in the Docker container:
 
@@ -73,7 +72,7 @@ bash ./RESTART-CHRONY-SERVICE.bash
 
 > [!NOTE]
 > The script connects to the robot via SSH using the default credentials (`sciurus` / `sciurus`).
-> The robot hostname is resolved from `OPENROSDE_ROBOT_HOSTNAME` in `env/sciurus17.env` (default: `sciurus-host.local`).
+> The robot hostname is resolved from `OPENROSDE_ROBOT_HOSTNAME` in `env/sciurus17-ros1.env` (default: `sciurus-host.local`).
 
 ## 🤖 Real Robot Operation
 
@@ -87,7 +86,6 @@ Start the RT Sciurus17 real robot stack using the `tmux` session of the platform
 bash ./RUN-TMUX-SESSION.bash #[docker-project] default-realworld
 ```
 
-The Terminator layout of earlier releases still opens with `bash ./RUN-TERMINATOR-TERMINAL.bash #[docker-project] default-realworld`.
 
 Or start the launch files manually in the Docker container:
 
