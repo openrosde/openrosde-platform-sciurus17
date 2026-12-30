@@ -4,7 +4,7 @@ Platform-specific documentation for the [RT Sciurus17](https://rt-net.jp/product
 The robot itself is the same on both, so that page describes its hardware once.
 
 > [!WARNING]
-> **On ROS 2, this platform has run in Gazebo and on a mock hardware only, and never on a real Sciurus17, since its maintainers have no access to the robot.**
+> **On ROS 2, this platform has run in Gazebo, on a mock hardware, and on simulated motors only, and never on a real Sciurus17, since its maintainers have no access to the robot.**
 
 ## 🔗 External Resources
 
@@ -73,6 +73,13 @@ ros2 launch openrosde_sciurus17_launch sciurus17_example_default.launch.xml envi
 
 > [!WARNING]
 > An example moves the robot as soon as it starts, so start one with `environment:=realworld` only with a person standing by the robot.
+> `Ctrl+C` on an example does not stop the robot, since MoveIt finishes the motion that it was given.
+
+Stop a motion of MoveIt with the button `Stop` of the panel `MotionPlanning` of RViz, or with this command, after which the arms hold their position:
+
+```shell
+ros2 topic pub --once /trajectory_execution_event std_msgs/msg/String "{data: stop}"
+```
 
 ## 🧰 Mock Hardware
 
@@ -90,6 +97,7 @@ ros2 launch openrosde_sciurus17_launch sciurus17_bringup_default_realworld.launc
 > The driver holds each joint where it is, but a joint that rests beyond its limit moves back to it at once.
 
 The driver talks to the motors over the USB cable of the robot, so it runs on the machine that the cable is plugged into.
+The container shares the folder `/dev` of that machine, so it sees the port of the robot under the same name, also when the cable is plugged in later.
 
 1. Install the udev rule of the package `sciurus17_tools` of RT Corporation on that machine, outside the container, and restart the machine, which creates the port `/dev/sciurus17spine`:
 
@@ -102,6 +110,8 @@ The driver talks to the motors over the USB cable of the robot, so it runs on th
     ```shell
     bash ./RUN-TMUX-SESSION.bash "${USER}" default-realworld
     ```
+
+    Press `l` in each pane, since the driver, RViz, and MoveIt all run on this machine.
 
 3. Start RViz and MoveIt from their panes, then plan a first motion at a low speed, with `Velocity Scaling` and `Accel. Scaling` of the panel `MotionPlanning` at `0.1`.
 
@@ -135,7 +145,8 @@ Start the bringup and MoveIt, then load the `Sciurus17 Example Behavior` behavio
 ## 🧪 Continuous Integration
 
 - The CI of the core builds `sciurus17-ros2-devel` on the base image of ROS 2 and tests the setup `sciurus17-ros2`: it builds the colcon workspace, checks the robot model through `rosbridge`, and resolves every launch entry point of the panes, with the files that it includes and the programs that it runs.
-- `ci/check-in-container.bash` then runs `ci/check-ros2-arms.bash` in the container with no network, which starts `ci/sciurus17_ros2_check.launch.xml` with the robot in Gazebo without a window, then with the launch file of the real robot on a mock hardware.
+- `ci/check-in-container.bash` then runs `ci/check-ros2-arms.bash` in the container with no network, which starts `ci/sciurus17_ros2_check.launch.xml` with the robot in Gazebo without a window, then with the launch file of the real robot on a mock hardware, then with the same file and the real driver on simulated motors.
+- `ci/simulate-motor-bus.py` answers as the 19 motors of the robot on a pseudo terminal, and fails when a motor would have jumped as the driver turned its torque on.
 - `ci/check-ros2-arms.py` checks in each the controllers, plans and executes motions of both arms, the neck, and the waist through `/move_group`, and opens and closes both grippers, and it checks the images of both cameras in Gazebo.
 
 ## 📜 Third-Party Software and Licensing
