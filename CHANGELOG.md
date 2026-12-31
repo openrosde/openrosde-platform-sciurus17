@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [4.0.0-beta.1] - 2026-12-31
+
+Version 4 of the Sciurus17 runs on ROS 2 beside ROS 1.
+It goes with the core 4.0 of OpenRoSDE.
+It is a beta, since this version has never run on a real Sciurus17, so keep a person beside the robot, with its emergency stop at hand, for its first motions.
+On ROS 2 it is experimental, and has run in simulation only.
+On ROS 1, the launch file of MoveIt for the real robot starts the drivers of the motors a second time beside the bringup (#4).
+
 ### Added
 
 - The platform `sciurus17-ros2` runs the Sciurus17 on ROS 2 Lyrical, with the driver, a mock hardware, Gazebo, MoveIt, and a behavior of FlexBE, from the packages that RT Corporation publishes, and stays experimental, since no real robot has run it (#5).
@@ -34,5 +42,6 @@ It goes with the core 3.1 of OpenRoSDE.
 
 - The platform `sciurus17` runs the RT Sciurus17 on ROS 1 Noetic, with MoveIt and Gazebo.
 
-[Unreleased]: https://github.com/openrosde/openrosde-platform-sciurus17/compare/v3.1.0...dev
+[Unreleased]: https://github.com/openrosde/openrosde-platform-sciurus17/compare/v4.0.0-beta.1...dev
+[4.0.0-beta.1]: https://github.com/openrosde/openrosde-platform-sciurus17/compare/v3.1.0...v4.0.0-beta.1
 [3.1.0]: https://github.com/openrosde/openrosde-platform-sciurus17/releases/tag/v3.1.0
