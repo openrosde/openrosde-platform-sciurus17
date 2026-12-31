@@ -1,0 +1,111 @@
+# Joint limits with which MoveIt plans, which RViz loads, with the values of 'config/joint_limits.yaml' of the upstream package 'sciurus17_moveit_config'.
+# RViz times a Cartesian path itself, so without these limits it would move the robot at others than MoveIt does.
+/**:
+  ros__parameters:
+    robot_description_planning:
+      joint_limits:
+        l_arm_joint1:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        l_arm_joint2:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        l_arm_joint3:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        l_arm_joint4:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        l_arm_joint5:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        l_arm_joint6:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        l_arm_joint7:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        l_gripper_joint:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        l_gripper_mimic_joint:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        neck_pitch_joint:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        neck_yaw_joint:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        r_arm_joint1:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        r_arm_joint2:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        r_arm_joint3:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        r_arm_joint4:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        r_arm_joint5:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        r_arm_joint6:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        r_arm_joint7:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        r_gripper_joint:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        r_gripper_mimic_joint:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0
+        waist_yaw_joint:
+          has_velocity_limits: true
+          max_velocity: 5.9692114350000001
+          has_acceleration_limits: true
+          max_acceleration: 10.0

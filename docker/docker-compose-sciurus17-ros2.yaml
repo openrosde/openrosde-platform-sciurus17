@@ -1,0 +1,17 @@
+# version: "3.9"
+
+################################################################################
+
+# RT Sciurus17 platform on ROS 2 overlay for OpenRoSDE.
+# Passes Sciurus17-specific environment variables to the container, and the device folder of the machine as a whole.
+
+################################################################################
+
+services:
+  openrosde:
+    environment:
+      # No platform-specific environment variables for Sciurus17 on ROS 2 at this time.
+      - OPENROSDE_ROBOT_PLATFORM=${OPENROSDE_ROBOT_PLATFORM}
+    volumes:
+      # Share '/dev' itself, since the entry 'devices' of the core copies the device nodes alone at the start of the container: it leaves out the link '/dev/sciurus17spine' of the udev rule, and a robot whose cable is plugged in later.
+      - /dev:/dev

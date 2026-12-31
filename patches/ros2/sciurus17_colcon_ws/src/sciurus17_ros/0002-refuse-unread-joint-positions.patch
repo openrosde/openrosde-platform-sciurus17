@@ -1,0 +1,47 @@
+diff --git a/sciurus17_control/src/sciurus17_hardware.cpp b/sciurus17_control/src/sciurus17_hardware.cpp
+index 9054803..bc5f3d9 100644
+--- a/sciurus17_control/src/sciurus17_hardware.cpp
++++ b/sciurus17_control/src/sciurus17_hardware.cpp
+@@ -12,6 +12,7 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
++#include <cmath>
+ #include <limits>
+ #include <memory>
+ #include <string>
+@@ -140,8 +141,20 @@ CallbackReturn Sciurus17Hardware::on_activate(const rclcpp_lifecycle::State & /*
+   prev_comm_timestamp_ = steady_clock_.now();
+   timeout_has_printed_ = false;
+ 
++  // Forget the positions of an earlier run, since read() keeps them when the servo motors do not answer.
++  for (const auto & joint : info_.joints) {
++    hw_position_states_[joint.name] = std::numeric_limits<double>::quiet_NaN();
++  }
++
+   // Set present joint positions to hw_position_commands for safe start-up.
+   read(prev_comm_timestamp_, rclcpp::Duration::from_seconds(0));
++  for (const auto & joint : info_.joints) {
++    if (!std::isfinite(hw_position_states_[joint.name])) {
++      RCLCPP_ERROR(
++        LOGGER, "Joint '%s' gave no position, so the driver does not start.", joint.name.c_str());
++      return CallbackReturn::ERROR;
++    }
++  }
+   for (const auto & joint : info_.joints) {
+     const auto present_position = hw_position_states_[joint.name];
+     auto limit_min = present_position;
+@@ -248,8 +261,12 @@ return_type Sciurus17Hardware::write(
+   }
+ 
+   for (const auto & joint : info_.joints) {
+-    hw_position_commands_[joint.name] =
++    const auto command =
+       get_command<double>(joint.name + "/" + hardware_interface::HW_IF_POSITION);
++    // Keep the last position rather than send NaN, which the conversion for the servo motors does not handle.
++    if (std::isfinite(command)) {
++      hw_position_commands_[joint.name] = command;
++    }
+     hardware_->set_position(joint.name, hw_position_commands_[joint.name]);
+   }
+ 

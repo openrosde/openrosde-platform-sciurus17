@@ -1,0 +1,11 @@
+# Panes of the RT Sciurus17 platform on ROS 2 for 'RUN-TMUX-SESSION.bash', in the window 'robot' of the session.
+# Each line reads '<layouts> <window> <launch-file> [<arg:=value> ...]', where '<layouts>' is '*' or a comma-separated list such as 'default-gazebo,default-realworld'.
+# The panes of the core on ROS 2, such as the rqt suite and 'rosbridge', come from 'tmux/openrosde-ros2.panes' of the core.
+
+default-gazebo     robot  sciurus17_bringup_default_gazebo.launch.xml
+default-gazebo     robot  sciurus17_rviz_default.launch.xml environment:=gazebo
+default-gazebo     robot  sciurus17_moveit_default.launch.xml environment:=gazebo
+
+default-realworld  robot  sciurus17_bringup_default_realworld.launch.xml
+default-realworld  robot  sciurus17_rviz_default.launch.xml environment:=realworld
+default-realworld  robot  sciurus17_moveit_default.launch.xml environment:=realworld

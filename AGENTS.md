@@ -4,13 +4,16 @@ Instructions for AI agents and people working on this repository, the platform o
 
 ## Repository Overview
 
-This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-sciurus17/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17` selects it.
-It holds the robot as sold, with its public drivers, on ROS 1 Noetic, and nothing else.
+This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-sciurus17/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17-ros1` or `sciurus17-ros2` selects it.
+It holds the robot as sold, with its public drivers, on ROS 1 as `sciurus17-ros1` and on ROS 2 as `sciurus17-ros2`, and nothing else.
 
-- `env/sciurus17.env`, `docker/sciurus17-devel/Dockerfile`, and `docker/docker-compose-sciurus17.yaml`: The variables, the image layer, and the overlay of the platform.
-- `ros/sciurus17_catkin_ws/src/`: The packages `openrosde_sciurus17_launch` and `openrosde_sciurus17_behaviors`, beside the submodules `sciurus17_ros` and `sciurus17_description`.
-- `tmux/sciurus17.panes` and `terminator/sciurus17.config`: The panes of the terminal session, which stay the same in both files until Terminator leaves OpenRoSDE.
-- `docs/robot-platforms/sciurus17.md`: The guide of the platform.
+- `env/`, `docker/`, and `tmux/`: The files of both platforms, named `sciurus17-ros1` and `sciurus17-ros2`.
+- `ros1/sciurus17_catkin_ws/src/`: The ROS 1 packages `openrosde_sciurus17_launch` and `openrosde_sciurus17_behaviors`, beside the submodules `sciurus17_ros` and `sciurus17_description`.
+- `ros2/sciurus17_colcon_ws/src/`: The ROS 2 packages `openrosde_sciurus17_launch` and `openrosde_sciurus17_behaviors`, beside the submodules `sciurus17_ros`, `sciurus17_description`, and `rt_manipulators_cpp`.
+- `patches/`: The patches of `sciurus17_ros` on ROS 2.
+- `scripts/sciurus17-ros1/`: The scripts that `BRINGUP-ROS-ROBOT.bash` and `RESTART-CHRONY-SERVICE.bash` of the core call.
+- `docs/robot-platforms/`: The guide of each platform.
+- `ci/`: The check of the robot in Gazebo and on a mock hardware on ROS 2.
 
 <!-- shared-conventions:start -->
 
@@ -25,7 +28,7 @@ Another section of this file can add to these rules or name an exception, and th
 ### Permission & Review
 
 - Ask the person you work for before every `git add`, `git commit`, `git push`, `git merge`, `git rebase`, `git reset`, and branch deletion, and show the diff first.
-- Ask before opening, editing, closing, or merging an issue or a pull request, and before publishing a tag or a release, since everything here is public.
+- Ask before opening, editing, closing, or merging an issue or a pull request, before publishing a tag or a release, and before raising a version, since everything here is public.
 - Treat a permission as given for one change only, never for the next one, and never a finished task as permission to commit it.
 - Leave every change in the working tree until a person has reviewed it, then summarize what changed and propose the commit message.
 - Check `git status` and the current branch before starting, and ask before switching branches in a working tree that holds changes you did not make.
@@ -57,19 +60,22 @@ Another section of this file can add to these rules or name an exception, and th
 
 - Read the Shared Workflow before opening a pull request or an issue, in `CONTRIBUTING.md` of this repository, or, where it holds none, in the default of the organization, at https://github.com/openrosde/.github/blob/main/CONTRIBUTING.md.
 - Title a pull request as a Conventional Commit, and describe it with the sections Summary, Changes, Testing, Related, and Changelog.
-- Add one line under `## [Unreleased]` of `CHANGELOG.md` in a repository that keeps one, in the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and write `None` under Changelog in one that keeps none.
+- Add one line under `## [Unreleased]` of `CHANGELOG.md` in a repository that keeps one, in the format of [Keep a Changelog 2.0.0](https://keepachangelog.com/en/2.0.0/), and write `None` under Changelog in one that keeps none.
 - Title an issue with a plain descriptive sentence, never in the format of a commit, and categorize it with the labels of the repository.
+- Describe an issue with the sections Context, Decisions, Tasks, Outcome, and Related, leaving out those that do not apply.
 
 ### Real Robots
 
 - Never publish a topic, call a service or an action, or start a node or a launch file that can move a real robot or its gripper, unless a person is with the robot and has asked for it.
-- Never run a script or open a layout that reaches the computer of a real robot or starts its drivers, such as `BRINGUP-ROS-ROBOT.bash`, `RESTART-CHRONY-SERVICE.bash`, or a `default-realworld` layout, unless a person is with the robot and has asked for it.
-- Check a change in Gazebo first, and leave the test on the real robot to a person standing by it.
+- Never run a script or open a layout that reaches the computer of a real robot or starts its drivers, such as `BRINGUP-ROS-ROBOT.bash` or `openrosde bringup`, `RESTART-CHRONY-SERVICE.bash` or `openrosde restart-chrony`, or a `default-realworld` layout, unless a person is with the robot and has asked for it.
+- Check a change in simulation first, and leave the test on the real robot to a person standing by it.
 
 ### Working Rules
 
 - Change only what was asked, match the style of the file, and never reflow or reformat a line that the change does not touch.
 - Make a script safe to run twice, and guard every step that deletes or overwrites something.
+- Keep every working file, such as a script, a download, a log, or a draft, in the folder `_tmp/` at the root of the repository, which Git ignores, and never in `/tmp`, in another folder outside the repository, or in the scratch folder that an agent proposes, since a restart of the computer can erase them.
+- Empty `_tmp/` once its content has served, and move out first whatever is worth keeping.
 - Run the checks of the repository before reporting a change as done, and say plainly what was not checked.
 - Never invent a fact, a version, a path, a link, or a citation.
 - Update the documentation in the same change as the behavior it describes.
@@ -89,13 +95,13 @@ Another section of this file can add to these rules or name an exception, and th
 ## Repository Rules
 
 - Write a commit message without a scope.
-- Write `None` under Changelog in a pull request, since this repository keeps no `CHANGELOG.md`.
+- Add the number of the pull request to its line of `CHANGELOG.md`, such as `- The simulation runs without a screen (#5).`.
 - Follow Code Style of the `AGENTS.md` of the core for every Bash script, Dockerfile, Docker Compose file, launch file, and ROS package, at https://github.com/openrosde/openrosde/blob/dev/AGENTS.md#code-style.
 
 ## Safety Rules
 
-- Never run `scripts/sciurus17/bringup-ros-robot.bash` or `scripts/sciurus17/restart-chrony-service.bash`, or open the `default-realworld` layout, unless a person is with the robot and has asked for it, since the scripts reach the computer of the robot by SSH and the layout connects to the real robot.
-- Start no launch file from a script of `ci/`, unless it is a simulation that `ci/allowed-simulation-launches.txt` names.
+- Never run `scripts/sciurus17-ros1/bringup-ros-robot.bash` or `scripts/sciurus17-ros1/restart-chrony-service.bash`, or open the `default-realworld` layout, unless a person is with the robot and has asked for it, since the scripts reach the computer of the robot by SSH and the layout connects to the real robot.
+- Add no script of `ci/` that starts a launch file, unless it is a simulation that a `ci/allowed-simulation-launches.txt` of this repository names.
 - Add no setup, serial number, network address, or product binding of a company, since these live in a private extension of that company.
 - Record any new third-party software in `NOTICE`, and keep this repository under the Apache License 2.0.
 - Never edit a submodule in place, and add a patch in `patches/` instead, as Submodule Patches of the `AGENTS.md` of the core describes.
@@ -105,4 +111,4 @@ Another section of this file can add to these rules or name an exception, and th
 
 - The workflow `test-with-openrosde.yml` tests every pull request with `dev` of the core on the setups that use this platform, and publishes nothing.
 - Build the images and the workspaces on the Ubuntu development machine, as the Quick Start of `README.md` describes, or leave the full build to the CI and say so.
-- The core tests the commit of this repository that its `gitlab-ci/extensions.repos` pins, so a merged change reaches the CI of the core only once a pull request of the core moves that pin.
+- The core tests the commit of this repository that its `ci/extensions.repos` pins, so a merged change reaches the CI of the core only once a pull request of the core moves that pin.
