@@ -25,7 +25,8 @@ It is an extension that OpenRoSDE finds by name once it is cloned into `extensio
 | `sciurus17-ros2` | [RT Sciurus17](https://rt-net.jp/products/sciurus17/) on ROS 2 | ROS 2 Lyrical | [docs/robot-platforms/sciurus17-ros2.md](docs/robot-platforms/sciurus17-ros2.md) |
 
 > [!WARNING]
-> **On ROS 2, this platform has run in Gazebo and on a mock hardware only, and never on a real Sciurus17, since its maintainers have no access to the robot.**
+> **On ROS 2, this platform is experimental: it has run in Gazebo and on a mock hardware only, and never on a real Sciurus17, since its maintainers have no access to the robot.**
+> The current version for ROS 1 has not run on a real Sciurus17 either, so keep a person beside the robot, with its emergency stop at hand, for its first motions with it.
 
 ## 🚀 Quick Start
 

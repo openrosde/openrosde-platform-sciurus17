@@ -4,7 +4,7 @@ Platform-specific documentation for the [RT Sciurus17](https://rt-net.jp/product
 The robot itself is the same on both, so that page describes its hardware once.
 
 > [!WARNING]
-> **On ROS 2, this platform has run in Gazebo, on a mock hardware, and on simulated motors only, and never on a real Sciurus17, since its maintainers have no access to the robot.**
+> **On ROS 2, this platform is experimental: it has run in Gazebo, on a mock hardware, and on simulated motors only, and never on a real Sciurus17, since its maintainers have no access to the robot.**
 
 ## 🔗 External Resources
 
