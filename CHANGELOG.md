@@ -25,4 +25,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 - The bringup reports a restart of the Chrony service that failed (#5).
 
-[Unreleased]: https://github.com/openrosde/openrosde-platform-sciurus17/commits/dev
+## [3.1.0] - 2026-12-31
+
+The first version of the Sciurus17 in its own repository.
+It goes with the core 3.1 of OpenRoSDE.
+
+### Added
+
+- The platform `sciurus17` runs the RT Sciurus17 on ROS 1 Noetic, with MoveIt and Gazebo.
+
+[Unreleased]: https://github.com/openrosde/openrosde-platform-sciurus17/compare/v3.1.0...dev
+[3.1.0]: https://github.com/openrosde/openrosde-platform-sciurus17/releases/tag/v3.1.0
