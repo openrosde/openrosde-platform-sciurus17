@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/rt-net/sciurus17_ros/tree/ros2 -->
+  <!-- Upstream default: $(find-pkg-share sciurus17_moveit_config)/config/moveit.rviz -->
+
+  <!-- 'environment' is 'gazebo' for the simulated robot, whose clock is that of the simulation, or 'realworld' for the real one. -->
+  <arg name="environment" description="Robot to work with">
+    <choice value="gazebo" />
+    <choice value="realworld" />
+  </arg>
+  <let name="use_sim_time" value="$(eval '\'$(var environment)\' == \'gazebo\'')" />
+
+  <arg name="rviz_config" default="$(find-pkg-share openrosde_sciurus17_launch)/config/rviz/sciurus17_rviz_default.rviz" />
+
+  <!-- Display RViz with a custom layout to monitor the RT Sciurus17 robot, and stop the launch file when it closes. -->
+  <!-- It loads the SRDF, the kinematics, and the joint limits itself, so that its MoveIt plugin works whenever 'move_group' starts, while the robot description comes from its topic. -->
+  <node pkg="rviz2" exec="rviz2" name="rviz" on_exit="shutdown" args="-d $(var rviz_config)">
+    <param from="$(find-pkg-share openrosde_sciurus17_launch)/config/moveit/sciurus17_kinematics.yaml" />
+    <param from="$(find-pkg-share openrosde_sciurus17_launch)/config/moveit/sciurus17_joint_limits.yaml" />
+    <param name="robot_description_semantic" value="$(command 'cat $(find-pkg-share sciurus17_moveit_config)/config/sciurus17.srdf')" type="str" />
+    <param name="use_sim_time" value="$(var use_sim_time)" />
+    <remap from="move_action" to="move_group" />
+  </node>
+
+  <!-- Maximize the RViz window after it opens. -->
+  <executable cmd="$(find-pkg-prefix openrosde_launch)/lib/openrosde_launch/maximize-app-window.bash RViz" />
+
+</launch>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/rt-net/sciurus17_ros/tree/ros2 -->
+  <!-- Upstream default: $(find-pkg-share sciurus17_control)/launch/sciurus17_control.launch.py -->
+
+  <!-- This file has never run on a real Sciurus17: it has run with 'use_mock_hardware' alone. -->
+  <!-- The driver turns the torque of every motor on as soon as it starts, and holds each joint where it is, or brings it back to its nearest limit when it rests beyond it. -->
+
+  <!-- Serial port of the robot, which the udev rule of the upstream package 'sciurus17_tools' creates. -->
+  <arg name="port_name" default="/dev/sciurus17spine" />
+
+  <!-- Seconds without an answer of the motors after which the driver stops with an error. -->
+  <arg name="timeout_seconds" default="1.0" />
+
+  <!-- Replace the driver with a mock hardware, whose joints follow their commands and which reaches no robot. -->
+  <arg name="use_mock_hardware" default="false" />
+
+  <!-- Start the driver with the controllers of the arms, the grippers, the neck, and the waist. -->
+  <include file="$(find-pkg-share sciurus17_control)/launch/sciurus17_control.launch.py">
+    <arg name="port_name" value="$(var port_name)" />
+    <arg name="timeout_seconds" value="$(var timeout_seconds)" />
+    <arg name="use_mock_components" value="$(var use_mock_hardware)" />
+  </include>
+
+</launch>

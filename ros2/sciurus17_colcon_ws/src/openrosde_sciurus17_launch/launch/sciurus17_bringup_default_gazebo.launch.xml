@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/rt-net/sciurus17_ros/tree/ros2 -->
+  <!-- Upstream default: $(find-pkg-share sciurus17_gazebo)/launch/sciurus17_gazebo.launch.py -->
+
+  <!-- Gazebo simulation arguments. -->
+  <arg name="gui" default="$(eval '\'$(env DISPLAY none)\' not in (\'\', \'none\')')" description="Open the window of Gazebo, or else run its server alone, as on a machine without a screen" />
+  <arg name="gazebo_world" default="$(find-pkg-share sciurus17_gazebo)/worlds/table.sdf" />
+
+  <!-- Simulated cameras of the head and of the chest. -->
+  <arg name="use_head_camera" default="true" />
+  <arg name="use_chest_camera" default="true" />
+
+  <!-- Follow the clock of the simulation. -->
+  <set_parameter name="use_sim_time" value="true" />
+
+  <!-- Let Gazebo find the 'package://' meshes of the robot, the models of the upstream package, and the plugin of 'ros2_control'. -->
+  <append_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share sciurus17_description)/.." />
+  <append_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share sciurus17_gazebo)/models" />
+  <append_env name="GZ_SIM_SYSTEM_PLUGIN_PATH" value="$(find-pkg-prefix gz_ros2_control)/lib" />
+
+  <!-- Start Gazebo with the table world, running from the start, since the controllers wait for its clock. -->
+  <executable cmd="gz sim -r $(var gazebo_world) --gui-config $(find-pkg-share sciurus17_gazebo)/gui/gui.config" output="screen" if="$(var gui)" />
+  <executable cmd="gz sim -s -r --headless-rendering $(var gazebo_world)" output="screen" unless="$(var gui)" />
+
+  <!-- Publish the robot description and the transforms. -->
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
+    <param name="robot_description" type="str" value="$(command 'xacro $(find-pkg-share sciurus17_description)/urdf/sciurus17.urdf.xacro use_gazebo:=true use_gazebo_head_camera:=$(var use_head_camera) use_gazebo_chest_camera:=$(var use_chest_camera) gz_control_config_package:=sciurus17_control gz_control_config_file_path:=config/sciurus17_controllers.yaml')" />
+  </node>
+
+  <!-- Spawn the robot on the ground, behind the table. -->
+  <node pkg="ros_gz_sim" exec="create" output="screen" args="-topic /robot_description -name sciurus17 -z 1.02 -allow_renaming true" />
+
+  <!-- Bridge the clock and the cameras to ROS. -->
+  <node pkg="ros_gz_bridge" exec="parameter_bridge" output="screen">
+    <param name="config_file" value="$(find-pkg-share sciurus17_gazebo)/config/bridge.yaml" />
+  </node>
+
+  <!-- Start the controllers of the arms, the grippers, the neck, and the waist, which the real robot runs too, with their settings, which a controller no longer inherits from Gazebo on Lyrical. -->
+  <node pkg="controller_manager" exec="spawner" name="spawner_controllers" output="screen" args="joint_state_broadcaster right_arm_controller right_gripper_controller left_arm_controller left_gripper_controller neck_controller waist_yaw_controller --controller-manager-timeout 120 --param-file $(find-pkg-share sciurus17_control)/config/sciurus17_controllers.yaml" />
+
+  <!-- Maximize the Gazebo window after it opens. -->
+  <executable cmd="$(find-pkg-prefix openrosde_launch)/lib/openrosde_launch/maximize-app-window.bash Gazebo" if="$(var gui)" />
+
+</launch>
