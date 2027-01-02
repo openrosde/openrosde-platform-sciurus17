@@ -10,7 +10,7 @@ It holds the robot as sold, with its public drivers, on ROS 1 as `sciurus17-ros1
 - `env/`, `docker/`, and `tmux/`: The files of both platforms, named `sciurus17-ros1` and `sciurus17-ros2`.
 - `ros1/sciurus17_catkin_ws/src/`: The ROS 1 packages `openrosde_sciurus17_launch` and `openrosde_sciurus17_behaviors`, beside the submodules `sciurus17_ros` and `sciurus17_description`.
 - `ros2/sciurus17_colcon_ws/src/`: The ROS 2 packages `openrosde_sciurus17_launch` and `openrosde_sciurus17_behaviors`, beside the submodules `sciurus17_ros`, `sciurus17_description`, and `rt_manipulators_cpp`.
-- `patches/`: The patches of `sciurus17_ros` on ROS 2.
+- `patches/`: The patches of `sciurus17_ros` on ROS 1 and on ROS 2.
 - `scripts/sciurus17-ros1/`: The scripts that `BRINGUP-ROS-ROBOT.bash` and `RESTART-CHRONY-SERVICE.bash` of the core call.
 - `docs/robot-platforms/`: The guide of each platform.
 - `ci/`: The check of the robot in Gazebo and on a mock hardware on ROS 2.

@@ -30,7 +30,7 @@ bash ./SWITCH-ROBOT-PLATFORM.bash sciurus17-ros2
 | Domain    | `OPENROSDE_ROS2_DOMAIN_ID=0`, which every machine of the session must share                                                    |
 
 RT Corporation releases its ROS 2 packages for Jazzy, so the workspace builds them from the Git submodules `sciurus17_ros`, `sciurus17_description`, and `rt_manipulators_cpp`, each pinned at one commit.
-In `patches/ros2/sciurus17_colcon_ws/src/sciurus17_ros/`, `0001-build-on-lyrical.patch` makes them build and run on Lyrical, and `0002-refuse-unread-joint-positions.patch` refuses to start the driver when a motor does not give its position.
+In `patches/ros2/sciurus17_colcon_ws/src/sciurus17_ros/`, `0001-build-on-lyrical.patch` makes them build and run on Lyrical, `0002-refuse-unread-joint-positions.patch` refuses to start the driver when a motor does not give its position, and `0003-add-forward-poses.patch` adds the two poses of the example behavior that the SRDF lacks.
 No launch file of this platform starts a camera of the real robot: the driver of its chest camera, `usb_cam`, is not released for Lyrical, and the image holds no driver of its head camera, a RealSense.
 
 ## 🔀 Name Changes
@@ -131,7 +131,8 @@ The following launch files are available for the platform (package: `openrosde_s
 
 ## 🧪 FlexBE Behavior
 
-The `openrosde_sciurus17_flexbe_behaviors` package provides an example behavior that moves the right arm, then the left arm, to their initial pose in a loop, using `SrdfStateToMoveit` of `openrosde_flexbe_states` of the core and `WaitState`.
+The `openrosde_sciurus17_flexbe_behaviors` package provides an example behavior that moves the right arm, then the left arm, to their initial pose, then each of them forward, in a loop, using `SrdfStateToMoveit` of `openrosde_flexbe_states` of the core and `WaitState`.
+Its parameter `speed_scaling` is the part of the top speed and acceleration of the joints that MoveIt uses, `0.1` by default, as in the arm examples of RT Corporation.
 
 To start the FlexBE behavior engine and WebUI:
 
@@ -150,6 +151,7 @@ Start the bringup and MoveIt, then load the `Sciurus17 Example Behavior` behavio
 - `ci/check-in-container.bash` then runs `ci/check-ros2-arms.bash` in the container with no network, which starts `ci/sciurus17_ros2_check.launch.xml` with the robot in Gazebo without a window, then with the launch file of the real robot on a mock hardware, then with the same file and the real driver on simulated motors.
 - `ci/simulate-motor-bus.py` answers as the 19 motors of the robot on a pseudo terminal, and fails when a motor would have jumped as the driver turned its torque on.
 - `ci/check-ros2-arms.py` checks in each the controllers, plans and executes motions of both arms, the neck, and the waist through `/move_group`, and opens and closes both grippers, and it checks the images of both cameras in Gazebo.
+- It then runs `ci/check-example-behavior.bash`, which drives the robot for three laps of the example behavior in Gazebo, with MoveIt, and fails unless every motion moves it and a stop leaves it still.
 
 ## 📜 Third-Party Software and Licensing
 

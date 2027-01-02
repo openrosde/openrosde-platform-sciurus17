@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- The poses `l_arm_push_forward_pose` and `r_arm_push_forward_pose` give each arm a second pose in MoveIt (#11).
+- The tests run the example behavior on ROS 1 and ROS 2 in Gazebo and check that the robot follows each move, and that it stops when the behavior stops (#11).
+- The robot takes part in the benchmark of OpenRoSDE on ROS 1 and ROS 2, which gives every robot the same missions in simulation, and the CI runs each mission once (#11).
+
+### Changed
+
+- The parameter `speed_scaling` of the example behavior sets the speed of the arms, 0.1 by default, as in the examples of RT Corporation (#11).
+
+### Fixed
+
+- The example behavior moves both arms in every lap, which stood still after the first one (#11).
+
 ## [4.0.0-beta.1] - 2026-12-31
 
 Version 4 of the Sciurus17 runs on ROS 2 beside ROS 1.

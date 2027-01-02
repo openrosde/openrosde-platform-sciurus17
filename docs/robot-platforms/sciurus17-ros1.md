@@ -115,7 +115,9 @@ The following launch files are available for the RT Sciurus17 platform (package:
 
 ## 🧪 FlexBE Behavior
 
-The `openrosde_sciurus17_flexbe_behaviors` package provides an example behavior that alternates the right and left arms between their `r_arm_init_pose` and `l_arm_init_pose` SRDF named states using `SrdfStateToMoveit` and `WaitState`.
+The `openrosde_sciurus17_flexbe_behaviors` package provides an example behavior that moves the right arm, then the left arm, to their initial pose, then each of them forward, in a loop, using `SrdfStateToMoveit` of `openrosde_flexbe_states` of the core and `WaitState`.
+Its parameter `speed_scaling` is the part of the top speed and acceleration of the joints that MoveIt uses, `0.1` by default, as in the arm examples of RT Corporation.
+The poses are `r_arm_init_pose`, `l_arm_init_pose`, `r_arm_push_forward_pose`, and `l_arm_push_forward_pose` of the SRDF, where a patch of `patches/ros1/` adds the last two, as halves of `two_arm_push_forward_pose` of RT Corporation on ROS 2.
 
 To start the FlexBE behavior engine and app:
 
@@ -126,8 +128,8 @@ roslaunch openrosde_launch flexbe_app_default.launch
 Load the `Sciurus17 Example Behavior` behavior in the FlexBE App and press **Start**.
 
 > [!CAUTION]
-> The behavior moves the arms as soon as it starts, at up to the top speed of their joints, so start it on the real robot only with a person standing by the robot.
-> It is **experimental** and currently has known issues in the Gazebo simulation.
+> The behavior moves the arms as soon as it starts, at a tenth of the top speed of their joints, so start it on the real robot only with a person standing by the robot.
+> This version of the behavior has only run in the Gazebo simulation.
 
 ## 📜 Third-Party Software and Licensing
 
