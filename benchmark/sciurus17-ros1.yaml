@@ -1,0 +1,24 @@
+# Settings of the Sciurus17 on ROS 1 for the benchmark of OpenRoSDE, which 'docs/benchmark.md' of the core describes.
+# 'ci/start-simulation.bash' starts its simulation.
+
+# Largest distance at which the robot has reached a mark, in radians of a joint.
+tolerance: 0.05
+
+# Settings of 'openrois-adapter-rosbridge', whose skills are the marks, three poses on an arc in front of the robot, and the rest pose.
+# The speed is the factor of the examples of RT Corporation.
+openrois:
+  engine_id: sciurus17
+  ros_version: 1
+  pose:
+    map_frame: base_link
+    robot_frame: r_link7
+  reaction:
+    moveit:
+      velocity_scaling: 0.1
+      acceleration_scaling: 0.1
+      poses:
+        r_arm_waist_group:
+          mark_a: {waist_yaw_joint: -0.6, r_arm_joint1: 0.5236, r_arm_joint2: -1.5707, r_arm_joint3: 0.0, r_arm_joint4: 2.0944, r_arm_joint5: 0.0, r_arm_joint6: -1.0472, r_arm_joint7: 0.0}
+          mark_b: {waist_yaw_joint: 0.0, r_arm_joint1: 0.5236, r_arm_joint2: -1.5707, r_arm_joint3: 0.0, r_arm_joint4: 2.0944, r_arm_joint5: 0.0, r_arm_joint6: -1.0472, r_arm_joint7: 0.0}
+          mark_c: {waist_yaw_joint: 0.6, r_arm_joint1: 0.5236, r_arm_joint2: -1.5707, r_arm_joint3: 0.0, r_arm_joint4: 2.0944, r_arm_joint5: 0.0, r_arm_joint6: -1.0472, r_arm_joint7: 0.0}
+          home: {waist_yaw_joint: 0.0, r_arm_joint1: 0.0, r_arm_joint2: -1.5707, r_arm_joint3: 0.0, r_arm_joint4: 2.7262, r_arm_joint5: 0.0, r_arm_joint6: -2.0943, r_arm_joint7: 0.0}
