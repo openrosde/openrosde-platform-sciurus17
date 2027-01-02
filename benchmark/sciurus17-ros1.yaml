@@ -4,6 +4,9 @@
 # Largest distance at which the robot has reached a mark, in radians of a joint.
 tolerance: 0.05
 
+# Topics of the simulator that the recorder reads, since '/joint_states' is a copy that 'joint_state_publisher' makes 10 times per second.
+recorder: [--joints, /sciurus17/controller1/joint_states, --joints, /sciurus17/controller2/joint_states, --joints, /sciurus17/controller3/joint_states]
+
 # Settings of 'openrois-adapter-rosbridge', whose skills are the marks, three poses on an arc in front of the robot, and the rest pose.
 # The speed is the factor of the examples of RT Corporation.
 openrois:
