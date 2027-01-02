@@ -17,7 +17,7 @@ roslaunch openrosde_launch flexbe_app_default.launch
 
 | Behavior | Description |
 | --- | --- |
-| `Sciurus17 Example Behavior` | Example looping dual-arm dance between the `r_arm_init_pose` and `l_arm_init_pose` named configurations |
+| `Sciurus17 Example Behavior` | Example looping dance, where the right arm, then the left arm, move to their initial pose, then forward |
 
 ## External Resources
 

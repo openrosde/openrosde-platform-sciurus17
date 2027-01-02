@@ -12,12 +12,18 @@
 # Resolve the folder of the checks.
 OPENROSDE_SCIURUS17_CI_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Check the plain Sciurus17 on ROS 2 only, since the platform has no check of its own on ROS 1.
+# Check the plain Sciurus17 in its default setups only, and run every check even when an earlier one fails.
+OPENROSDE_SCIURUS17_EXIT_CODE=0
 case "$1" in
+  sciurus17-ros1)
+    bash "${OPENROSDE_SCIURUS17_CI_DIR}/check-example-behavior.bash" || OPENROSDE_SCIURUS17_EXIT_CODE=1
+    ;;
   sciurus17-ros2)
-    bash "${OPENROSDE_SCIURUS17_CI_DIR}/check-ros2-arms.bash"
+    bash "${OPENROSDE_SCIURUS17_CI_DIR}/check-ros2-arms.bash" || OPENROSDE_SCIURUS17_EXIT_CODE=1
+    bash "${OPENROSDE_SCIURUS17_CI_DIR}/check-example-behavior.bash" || OPENROSDE_SCIURUS17_EXIT_CODE=1
     ;;
   *)
-    echo "Skipping the check of the Sciurus17 on ROS 2, since the setup is '$1'."
+    echo "Skipping the checks of the Sciurus17, since the setup is '$1'."
     ;;
 esac
+exit "${OPENROSDE_SCIURUS17_EXIT_CODE}"

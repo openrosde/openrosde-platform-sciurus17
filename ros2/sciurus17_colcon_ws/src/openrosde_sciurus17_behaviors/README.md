@@ -22,7 +22,7 @@ The behavior moves the arm with MoveIt, so start the bringup and MoveIt first.
 
 | Behavior | Description |
 | --- | --- |
-| `Sciurus17 Example Behavior` | Example looping dance, where the right arm, then the left arm, move to their initial pose |
+| `Sciurus17 Example Behavior` | Example looping dance, where the right arm, then the left arm, move to their initial pose, then forward |
 
 ## External Resources
 
